@@ -1,0 +1,37 @@
+name: Windows checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install validated Rust 1.100.1 x64 MSVC
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal
+          rustup default 1.100.1-x86_64-pc-windows-msvc
+          rustc -vV
+      - name: Check lockfiles
+        shell: pwsh
+        run: |
+          if (!(Test-Path Cargo.lock) -or !(Test-Path modern/Cargo.lock)) {
+            throw 'Both validated Cargo lockfiles must be committed before CI.'
+          }
+      - name: Test core and native components
+        run: cargo test --locked
+      - name: Test modern GUI
+        run: cargo test --locked --manifest-path modern/Cargo.toml
+      - name: Build native background host
+        run: cargo build --locked --release --bin pegasus-control-tray
+      - name: Build production GUI
+        run: cargo build --locked --release --manifest-path modern/Cargo.toml --bin pegasus-control-modern

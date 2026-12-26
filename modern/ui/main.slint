@@ -1,0 +1,709 @@
+import { TextEdit, Slider, ScrollView } from "std-widgets.slint";
+
+export struct DpiRow { value: string, enabled: bool, shade: color, label: string }
+export struct ButtonRow { category: int, action: int, actions: [string], parameter: string, hint: string, capture: bool }
+
+component Caption inherits Text { color: #abb0bb; font-size: 14px; font-weight: 400; vertical-alignment: center; }
+component Label inherits Text { color: #f0f1f4; font-size: 16px; font-weight: 400; vertical-alignment: center; }
+component Heading inherits Text { color: #f0f1f4; font-size: 18px; font-weight: 600; vertical-alignment: center; }
+component Card inherits Rectangle { background: #222428; border-radius: 13px; }
+component Rule inherits Rectangle { height: 1px; background: #35373d; }
+component CardTitle inherits Rectangle {
+    in property <string> label;
+    in property <image> glyph;
+    height: 24px;
+    Image { x: 0px; y: 2px; width: 20px; height: 20px; source: root.glyph; }
+    Heading { x: 30px; y: 0px; width: parent.width - 30px; height: 24px; text: root.label; }
+}
+component Action inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    in property <bool> selected: false;
+    in property <image> glyph;
+    in property <bool> with-icon: false;
+    in property <float> glyph-opacity: 1;
+    in property <bool> left-align: false;
+    in property <bool> ghost: false;
+    in property <int> label-weight: 600;
+    callback clicked;
+    callback pointer-activated;
+    height: 36px; border-radius: 8px;
+    background: !enabled ? #292b2f : primary ? (hit.has-hover ? #c2d4f3 : #afc5ec) : selected ? #343e50 : hit.has-hover ? #363941 : ghost ? transparent : #2c2e33;
+    border-width: focus.has-focus ? 1px : 0px; border-color: #8597b2;
+    animate background { duration: 180ms; easing: ease-in-out; }
+    Text { text: root.label; x: root.with-icon ? 29px : 9px; width: parent.width - self.x - 9px; height: parent.height; y: 0px; color: !root.enabled ? #898f9e : root.primary ? #162235 : #f0f1f4; font-size: 14px; font-weight: root.label-weight; horizontal-alignment: root.left-align ? left : center; vertical-alignment: center; overflow: elide; }
+    if root.with-icon: Image { x: 10px; y: (parent.height - 17px)/2; width: 17px; height: 17px; source: root.glyph; opacity: root.glyph-opacity; animate opacity { duration: 240ms; easing: ease-in-out; } }
+    focus := FocusScope { enabled: root.enabled; key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.clicked(); return accept; } return reject; } }
+    hit := TouchArea { enabled: root.enabled; clicked => { root.pointer-activated(); root.clicked(); } }
+}
+component Toggle inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    callback pointer-activated;
+    width: 46px; height: 26px; border-radius: 13px;
+    background: !enabled ? #303238 : checked ? #afc5ec : #454850;
+    border-width: focus.has-focus ? 1px : 0px; border-color: #8597b2;
+    animate background { duration: 240ms; easing: ease-in-out; }
+    Rectangle { x: parent.checked ? 23px : 3px; y: 3px; width: 20px; height: 20px; border-radius: 10px; background: parent.checked ? #273748 : #c3c6cc; animate x { duration: 240ms; easing: ease-in-out; } animate background { duration: 240ms; easing: ease-in-out; } }
+    focus := FocusScope { enabled: root.enabled; key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.toggled(!root.checked); return accept; } return reject; } }
+    TouchArea { enabled: root.enabled; clicked => { root.pointer-activated(); root.toggled(!root.checked); } }
+}
+component Nav inherits Rectangle {
+    in property <string> label;
+    in property <image> glyph;
+    in property <bool> active;
+    callback clicked;
+    callback pointer-activated;
+    height: 40px; border-radius: 9px; horizontal-stretch: 1;
+    background: active ? #343e50 : hit.has-hover ? #2c2e33 : #222428;
+    border-width: focus.has-focus ? 1px : 0px; border-color: #8597b2;
+    animate background { duration: 180ms; easing: ease-in-out; }
+    property <length> label-width: label == "Performance" ? 92px : label == "DPI" ? 24px : label == "Lighting" ? 55px : label == "Buttons" ? 56px : label == "Macros" ? 52px : 52px;
+    Image { source: root.glyph; x: (parent.width - root.label-width - 27px)/2; y: (parent.height - 19px)/2; width: 19px; height: 19px; }
+    Text { x: (parent.width - root.label-width - 27px)/2 + 27px; y: 0px; width: root.label-width; height: parent.height; text: root.label; color: root.active ? #e4edff : #abb0bb; font-size: 14px; vertical-alignment: center; font-weight: 600; }
+    focus := FocusScope { key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.clicked(); return accept; } return reject; } }
+    hit := TouchArea { clicked => { root.pointer-activated(); root.clicked(); } }
+}
+component LineEdit inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    callback edited(string);
+    height: 36px; border-radius: 8px; background: #27292d;
+    border-width: 1px; border-color: input.has-focus ? #8597b2 : #35373d;
+    forward-focus: input;
+    input := TextInput { x: 11px; y: 0px; width: parent.width - 22px; height: parent.height; single-line: true; font-size: 15px; color: #f0f1f4; vertical-alignment: center; edited => { root.edited(self.text); } }
+}
+component MenuTrigger inherits Rectangle {
+    in property <string> label;
+    in property <bool> expanded;
+    callback clicked;
+    height: 36px; border-radius: 8px;
+    background: hit.has-hover || root.expanded ? #363941 : #2c2e33;
+    animate background { duration: 180ms; easing: ease-in-out; }
+    border-width: focus.has-focus && !root.expanded ? 1px : 0px; border-color: #8597b2;
+    Label { font-size: 14px; x: 11px; y: 0px; width: parent.width - 39px; height: parent.height; text: root.label; overflow: elide; }
+    Image { source: @image-url("icons/chevron.png"); x: parent.width - 26px; y: 10px; width: 16px; height: 16px; }
+    focus := FocusScope { key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.clicked(); return accept; } return reject; } }
+    hit := TouchArea { clicked => { root.clicked(); } }
+}
+component ListEntry inherits Rectangle {
+    in property <string> label;
+    in property <string> detail;
+    in property <bool> active;
+    callback clicked;
+    callback pointer-activated;
+    height: 40px; border-radius: 8px;
+    background: active ? #343e50 : hit.has-hover ? #2c2e33 : #222428;
+    border-width: focus.has-focus ? 1px : 0px; border-color: #8597b2;
+    Label { x: 12px; y: 0px; height: parent.height; width: parent.width - 74px; text: root.label; overflow: elide; }
+    Caption { x: parent.width - 61px; width: 49px; height: parent.height; horizontal-alignment: right; text: root.detail; }
+    focus := FocusScope { key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.clicked(); return accept; } return reject; } }
+    hit := TouchArea { clicked => { root.pointer-activated(); root.clicked(); } }
+}
+// Profile library row: the active marker is independent of selection.
+component ProfileEntry inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> active;
+    callback clicked;
+    height: 48px; border-radius: 9px;
+    background: selected ? #343e50 : entry-hit.has-hover ? #2c2e33 : transparent;
+    animate background { duration: 150ms; easing: ease-in-out; }
+    border-width: entry-focus.has-focus ? 1px : 0px; border-color: #8597b2;
+    Rectangle { x: 10px; y: 10px; width: 28px; height: 28px; border-radius: 7px; background: root.selected ? #3c4a5e : #2b2e33;
+        Image { x: 6px; y: 6px; width: 16px; height: 16px; source: @image-url("icons/profiles.png"); }
+    }
+    Text { x: 48px; y: 0px; width: parent.width - (root.active ? 118px : 60px); height: parent.height; text: root.label; color: #f0f1f4; font-size: 15px; font-weight: root.selected ? 600 : 400; vertical-alignment: center; overflow: elide; }
+    if root.active: Rectangle { x: parent.width - 66px; y: 13px; width: 56px; height: 22px; border-radius: 6px; background: #293b34;
+        Rectangle { x: 7px; y: 8px; width: 6px; height: 6px; border-radius: 3px; background: #83c9a3; }
+        Text { x: 17px; y: 0px; width: 38px; height: parent.height; text: "Active"; color: #a5d6ba; font-size: 11px; vertical-alignment: center; }
+    }
+    entry-focus := FocusScope { key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.clicked(); return accept; } return reject; } }
+    entry-hit := TouchArea { clicked => { root.clicked(); } }
+}
+export component MainWindow inherits Window {
+    title: "Pegasus Control - 0.36.19";
+    icon: @image-url("icons/pegasus-control.png");
+    // Change a barely distinguishable background colour to invalidate the entire
+    // software surface after resize/restore. No repeating animation or idle repaint.
+    in property <bool> software-quality: false;
+    in-out property <int> redraw-serial: 0;
+    background: !root.software-quality ? #1a1b1e :
+        root.redraw-serial == 1 ? #1b1b1e :
+        root.redraw-serial == 2 ? #1a1c1e :
+        root.redraw-serial == 3 ? #1a1b1f :
+        root.redraw-serial == 4 ? #191b1e :
+        root.redraw-serial == 5 ? #1a1a1e :
+        root.redraw-serial == 6 ? #1a1b1d : #1a1b1e;
+    changed width => { if root.software-quality { root.redraw-serial = root.redraw-serial >= 6 ? 0 : root.redraw-serial + 1; } }
+    changed height => { if root.software-quality { root.redraw-serial = root.redraw-serial >= 6 ? 0 : root.redraw-serial + 1; } }
+    preferred-width: 1120px; preferred-height: 850px; min-width: 1000px; min-height: 730px;
+    default-font-family: "Segoe UI"; default-font-size: 16px;
+    in-out property <int> page: 0;
+    in-out property <int> connection: 0;
+    in property <string> connection-status: "Checking connection";
+    in property <int> actual-mode: 0;
+    in property <int> battery: -1;
+    in property <string> battery-caption: "Battery unavailable";
+    in property <string> battery-value: "Unavailable";
+    in property <image> brand-image;
+    in property <bool> brand-rendered: false;
+    in property <image> battery-image;
+    in property <bool> battery-rendered: false;
+    in property <string> battery-band: "";
+    in property <string> battery-voltage: "";
+    in property <string> diagnostics: "";
+    in property <bool> background-enabled: false;
+    in property <bool> background-supported: false;
+    in-out property <int> open-menu: 0;
+    property <[string]> connection-options: ["Automatic","2.4 GHz wireless","USB connection","Bluetooth"];
+    property <[string]> lod-options: ["1 mm","2 mm"];
+    property <[string]> sleep-options: ["1 min","2 min","3 min","4 min","5 min","6 min","7 min","8 min","9 min"];
+    property <int> menu-kind: 1;
+    property <int> menu-highlight: 0;
+    property <length> menu-x: 16px;
+    property <length> menu-anchor-y: 218px;
+    property <length> menu-width: 220px;
+    property <[string]> stages: ["Stage 1","Stage 2","Stage 3","Stage 4","Stage 5","Stage 6"];
+    property <[string]> brightness-options: ["Low","Medium","High"];
+    property <[string]> speed-options: ["1","2","3","4","5"];
+    property <int> menu-row: menu-kind >= 9 && menu-kind <= 14 ? (menu-kind >= 12 ? menu-kind - 12 : menu-kind - 9) : 0;
+    property <[string]> menu-options: menu-kind == 1 ? connection-options : menu-kind == 2 ? lod-options : menu-kind == 3 ? sleep-options : menu-kind == 4 ? stages : menu-kind == 5 ? effects : menu-kind == 6 ? colours : menu-kind == 7 ? brightness-options : menu-kind == 8 ? speed-options : menu-kind >= 9 && menu-kind <= 11 ? categories : menu-kind >= 12 && menu-kind <= 14 && button-rows.length > menu-row ? button-rows[menu-row].actions : macro-lines;
+    property <int> menu-current: menu-kind == 1 ? connection : menu-kind == 2 ? lod : menu-kind == 3 ? sleep : menu-kind == 4 ? active-dpi : menu-kind == 5 ? effect : menu-kind == 6 ? colour-index : menu-kind == 7 ? brightness - 1 : menu-kind == 8 ? speed - 1 : menu-kind >= 9 && menu-kind <= 11 && button-rows.length > menu-row ? button-rows[menu-row].category : menu-kind >= 12 && menu-kind <= 14 && button-rows.length > menu-row ? button-rows[menu-row].action : macro-line-index;
+    callback show-picker(int, length, length, length);
+    show-picker(kind, px, py, w) => {
+        if !root.applying && root.dialog-mode == 0 {
+        focus-sink.focus();
+        root.menu-kind = kind;
+        root.menu-x = px;
+        root.menu-anchor-y = py;
+        root.menu-width = w;
+        root.menu-highlight = max(0,root.menu-current);
+        root.open-menu = kind;
+        }
+    }
+    callback choose-menu(int);
+    choose-menu(i) => {
+        if !root.applying && root.dialog-mode == 0 {
+        root.open-menu = 0; focus-sink.focus();
+        if root.menu-kind == 1 { root.connection = i; root.number("connection",0,i); }
+        if root.menu-kind == 2 { root.number("lod",0,i); }
+        if root.menu-kind == 3 { root.number("sleep",0,i); }
+        if root.menu-kind == 4 { root.number("active-dpi",0,i); }
+        if root.menu-kind == 5 { root.number("effect",0,i); }
+        if root.menu-kind == 6 { root.number("colour",0,i); }
+        if root.menu-kind == 7 { root.number("brightness",0,i+1); }
+        if root.menu-kind == 8 { root.number("speed",0,i+1); }
+        if root.menu-kind >= 9 && root.menu-kind <= 11 { root.number("category",root.menu-row,i); }
+        if root.menu-kind >= 12 && root.menu-kind <= 14 { root.number("button-action",root.menu-row,i); }
+        if root.menu-kind == 15 { root.number("event-select",0,i); }
+        }
+    }
+    focus-sink := FocusScope { width: 0px; height: 0px;
+        key-pressed(event) => {
+            if root.dialog-mode != 0 {
+                if event.text == Key.Escape { root.action("cancel-dialog",0,""); return accept; }
+                return accept;
+            }
+            if root.open-menu != 0 {
+                if event.text == Key.Escape { root.open-menu = 0; return accept; }
+                if event.text == Key.DownArrow { root.menu-highlight = min(root.menu-options.length - 1,root.menu-highlight + 1); return accept; }
+                if event.text == Key.UpArrow { root.menu-highlight = max(0,root.menu-highlight - 1); return accept; }
+                if event.text == Key.Return && root.menu-highlight >= 0 && root.menu-highlight < root.menu-options.length { root.choose-menu(root.menu-highlight); return accept; }
+            }
+            return reject;
+        }
+    }
+
+    in-out property <bool> show-info: false;
+    in property <bool> connected: false;
+    in property <string> connection-detail: "";
+    in property <string> live-led: "";
+    in property <string> live-dpi: "Not reported";
+    in property <string> live-light: "Not reported";
+    in property <color> live-colour: #6d7786;
+    in property <string> profile-label: "Default";
+    in property <string> notice: "";
+    in property <int> rate: 3;
+    in property <int> lod: 0;
+    in property <int> sleep: 4;
+    in property <string> scroll: "1";
+    in property <int> scroll-value: 1;
+    in property <bool> motion: false;
+    in property <bool> movement-off: false;
+    in property <[DpiRow]> dpi-rows;
+    in property <int> active-dpi;
+    in property <[string]> effects: ["Off","Static","Breathing","Seven-colour breathing","Neon","Wave","Responsive","Go without trace","Yo-Yo","Marbles"];
+    in property <[string]> colours: ["Green","Blue","Yellow","Pink","Cyan","White","Red"];
+    in property <int> effect;
+    in property <int> colour-index;
+    in property <int> brightness;
+    in property <int> speed;
+    in property <bool> has-colour;
+    in property <bool> has-brightness;
+    in property <bool> has-speed;
+    in property <[color]> led-colours;
+    in property <image> led-strip-image;
+    out property <length> led-strip-width: max(1px, (body.width - 26px) * 0.44 - 64px);
+    changed led-strip-width => { if root.software-quality && root.page == 2 { root.action("lighting-resize",0,""); } }
+    in property <int> button-slot;
+    in property <[string]> categories;
+    in property <[string]> actions;
+    in property <int> category;
+    in property <int> selected-action;
+    in property <string> parameter;
+    in property <string> parameter-hint;
+    in property <[string]> button-summary;
+    in property <[ButtonRow]> button-rows;
+    in property <bool> recording-supported: false;
+    in property <bool> recording-active: false;
+    in property <bool> record-listening: false;
+    in property <bool> record-ready: false;
+    in property <bool> record-error: false;
+    in property <string> record-text: "";
+    in property <string> record-status: "";
+    in-out property <int> record-timing: 0;
+    in-out property <string> record-fixed: "100";
+    in-out property <bool> record-movement: false;
+    in property <bool> record-has-existing: false;
+    in property <bool> record-replace-confirm: false;
+    in property <bool> capture-active: false;
+    in property <bool> capture-supported: false;
+    in property <string> capture-title: "";
+    in property <string> capture-instruction: "";
+    in property <string> capture-label: "";
+    in property <string> capture-status: "";
+    in property <bool> capture-listening: false;
+    in property <bool> capture-ready: false;
+    in property <bool> capture-error: false;
+    in property <bool> capture-mouse-mode: false;
+    in property <bool> refreshing: false;
+    in property <bool> refresh-dim: false;
+    in property <bool> applying: false;
+    in property <int> dialog-mode: 0;
+    in property <string> discard-label: "";
+    in property <string> macro-save-status: "";
+    in property <string> dialog-text: "";
+    in property <int> dialog-rows: 3;
+    callback focus-dialog();
+    focus-dialog => { focus-sink.focus(); }
+    in property <bool> write-ready: false;
+    property <bool> can-write: write-ready && !refreshing && !applying && !recording-active && !capture-active && dialog-mode == 0;
+    in property <[string]> macro-names;
+    in property <int> macro-slot;
+    in-out property <string> macro-name;
+    in-out property <string> macro-text;
+    in property <string> event-line: "1";
+    in-out property <string> event-text: "PRESS A";
+    in property <[string]> macro-lines;
+    in property <int> macro-line-index: 0;
+    in property <[string]> profile-names;
+    in property <int> profile-index;
+    in property <int> active-profile;
+    in-out property <string> new-profile: "";
+    in-out property <bool> effect-menu: false;
+    callback number(string, int, int);
+    callback action(string, int, string);
+    // Responsive width; fixed row heights avoid stretched controls.
+    property <length> page-height: page == 0 ? 322px : page == 1 ? 436px : page == 2 ? 302px : page == 3 ? 356px : page == 4 ? 430px : max(416px, 68px + root.profile-names.length * 54px);
+    body := Rectangle {
+        // Preserve the established Apply button position as the shared footer center.
+        property <length> footer-center: self.height - 31px;
+        width: parent.width - 40px; height: parent.height;
+        x: (parent.width - self.width)/2; y: 0px;
+        TouchArea { clicked => { focus-sink.focus(); } }
+        // Header
+        Image { x: 0px; y: 12px; width: 56px; height: 56px; source: @image-url("icons/pegasus-control.png"); }
+        // One device name. Its entire text box shares the icon's exact center.
+        if root.brand-rendered: Image { x: 68px; y: 12px; width: 300px; height: 56px; source: root.brand-image; }
+        if !root.brand-rendered: Text { x: 68px; y: 12px; width: 300px; height: 56px; text: "Kreo Pegasus"; font-size: root.software-quality ? 26px : 20px; font-weight: 700; color: #f0f1f4; vertical-alignment: center; }
+        Caption { x: parent.width - 200px; y: 29px; width: 200px; height: 20px; text: "0.36.19"; horizontal-alignment: right; }
+        Rule { x: 0px; y: 80px; width: parent.width; }
+        // Telemetry
+        connection-card := Card { x: 0px; y: 96px; width: root.connection == 3 ? parent.width * 0.55 - 6px : (parent.width - 24px) * 0.40; height: 134px;
+            Image { source: root.actual-mode == 3 ? @image-url("icons/bluetooth.png") : root.actual-mode == 2 ? @image-url("icons/usb.png") : root.actual-mode == 1 ? @image-url("icons/wifi.png") : @image-url("icons/auto.png"); x: 16px; y: 15px; width: 18px; height: 18px; }
+            Caption { x: 43px; y: 14px; height: 20px; text: "Connection"; font-weight: 600; }
+            if root.connected: Rectangle { x: parent.width - 90px; y: 21px; width: 7px; height: 7px; border-radius: 4px; background: #8fcaa6; }
+            Caption { x: parent.width - 137px; y: 14px; width: 123px; height: 20px; text: root.connection-detail; horizontal-alignment: right; color: root.connected ? #8fcaa6 : #abb0bb; font-size: 12px; }
+            Text { x: 16px; y: 43px; height: 28px; width: parent.width - 32px; text: root.connection-status; font-size: 20px; font-weight: 700; color: #f0f1f4; vertical-alignment: center; }
+            MenuTrigger { x: 16px; y: 82px; width: parent.width - 148px; label: root.connection-options[root.connection]; expanded: root.open-menu == 1; clicked => { root.show-picker(1,16px,218px,self.width); } }
+            Action { pointer-activated => { focus-sink.focus(); } x: parent.width - 124px; y: 82px; width: 108px; with-icon: true; glyph: @image-url("icons/refresh.png"); glyph-opacity: root.refreshing && root.refresh-dim ? 0.35 : 1; label: root.refreshing ? "Checking" : "Refresh"; enabled: !root.refreshing && !root.applying && !root.recording-active && !root.capture-active; clicked => { root.action("refresh",0,""); } }
+        }
+        battery-card := Card { x: connection-card.x + connection-card.width + 12px; y: 96px; width: root.connection == 3 ? parent.width - self.x : (parent.width - 24px) * 0.33; height: 134px;
+            Image { source: @image-url("icons/battery.png"); x: 16px; y: 20px; width: 19px; height: 19px; }
+            Caption { x: 42px; y: 19px; width: parent.width - 80px; height: 20px; text: root.battery-caption; font-weight: 600; }
+            Rectangle { x: parent.width - 38px; y: 16px; width: 25px; height: 25px; border-radius: 6px; background: info-hit.has-hover ? #363941 : transparent;
+                Image { source: @image-url("icons/info.png"); width: 19px; height: 19px; x: 3px; y: 3px; }
+                info-hit := TouchArea { clicked => { root.show-info = !root.show-info; } }
+            }
+            if root.battery-rendered: Image { x: 16px; y: 43px; width: 180px; height: 42px; source: root.battery-image; }
+            if !root.battery-rendered: Text { x: 16px; y: 43px; width: parent.width - 32px; height: 42px; text: root.battery-value; font-size: root.software-quality && root.battery >= 0 ? 32px : 20px; font-weight: 700; color: #f0f1f4; vertical-alignment: center; horizontal-alignment: left; }
+            if root.battery >= 0: Rectangle { x: 16px; y: 90px; width: parent.width - 32px; height: 6px; border-radius: 3px; background: #454850;
+                Rectangle { x: 0px; y: 0px; width: parent.width * root.battery / 100; height: parent.height; border-radius: 3px; background: #afc5ec; }
+            }
+            // Keep the diagnostic surface mounted for a smooth fade and short slide.
+            Rectangle { x: 16px; y: root.show-info ? 103px : 108px; width: parent.width - 32px; height: 25px;
+                opacity: root.show-info ? 1 : 0;
+                animate opacity { duration: 190ms; }
+                animate y { duration: 190ms; }
+                border-radius: 6px; background: #2b2e33;
+                if root.battery-band != "": Rectangle { width: parent.width; height: parent.height;
+                    Caption { x: 8px; y: 0px; width: parent.width / 2 - 10px; height: parent.height; text: root.battery-band; font-size: 12px; }
+                    Rectangle { x: parent.width / 2; y: 6px; width: 1px; height: 13px; background: #454850; }
+                    Caption { x: parent.width / 2 + 8px; y: 0px; width: parent.width / 2 - 16px; height: parent.height; text: root.battery-voltage; horizontal-alignment: right; font-size: 12px; }
+                }
+                if root.battery-band == "": Caption { x: 8px; y: 0px; width: parent.width - 16px; height: parent.height; text: root.diagnostics; font-size: 12px; wrap: word-wrap; }
+            }
+        }
+        if root.connection != 3: Card { x: battery-card.x + battery-card.width + 12px; y: 96px; width: parent.width - self.x; height: 134px;
+            Image { source: @image-url("icons/circle.png"); x: 16px; y: 15px; width: 18px; height: 18px; }
+            Caption { x: 42px; y: 14px; height: 20px; text: "Device status"; font-weight: 600; }
+            Caption { x: 16px; y: 49px; height: 19px; text: "DPI stage"; }
+            Heading { x: 16px; y: 72px; height: 24px; width: parent.width/2 - 20px; text: root.live-dpi; font-size: root.live-dpi == "Not reported" ? 12px : 16px; overflow: elide; }
+            if root.live-led != "": Rectangle { x: 16px; y: 106px; width: 8px; height: 8px; border-radius: 4px; background: root.live-colour; }
+            Caption { x: 29px; y: 101px; width: parent.width/2 - 31px; height: 19px; text: root.live-led; overflow: elide; }
+            Rectangle { x: parent.width/2; y: 49px; height: 70px; width: 1px; background: #35373d; }
+            Caption { x: parent.width/2 + 10px; y: 49px; height: 19px; text: "Lighting"; }
+            Heading { x: parent.width/2 + 10px; y: 72px; width: parent.width/2 - 18px; height: 24px; text: root.live-light; font-size: root.live-light == "Not reported" ? 12px : 16px; overflow: elide; }
+            Caption { x: parent.width/2 + 10px; y: 101px; height: 19px; text: "Bottom strip"; }
+        }
+        Card { x: 0px; y: 248px; width: parent.width; height: 50px;
+            HorizontalLayout { padding: 5px; spacing: 3px;
+                Nav { pointer-activated => { focus-sink.focus(); } label: "Performance"; glyph: @image-url("icons/gauge.png"); active: root.page == 0; clicked => { if !root.applying && root.dialog-mode == 0 { root.effect-menu = false; root.page = 0; root.action("page",0,""); } } }
+                Nav { pointer-activated => { focus-sink.focus(); } label: "DPI"; glyph: @image-url("icons/dpi.png"); active: root.page == 1; clicked => { if !root.applying && root.dialog-mode == 0 { root.effect-menu = false; root.page = 1; root.action("page",1,""); } } }
+                Nav { pointer-activated => { focus-sink.focus(); } label: "Lighting"; glyph: @image-url("icons/palette.png"); active: root.page == 2; clicked => { if !root.applying && root.dialog-mode == 0 { root.effect-menu = false; root.page = 2; root.action("page",2,""); } } }
+                Nav { pointer-activated => { focus-sink.focus(); } label: "Buttons"; glyph: @image-url("icons/pointer.png"); active: root.page == 3; clicked => { if !root.applying && root.dialog-mode == 0 { root.effect-menu = false; root.page = 3; root.action("page",3,""); } } }
+                Nav { pointer-activated => { focus-sink.focus(); } label: "Macros"; glyph: @image-url("icons/keyboard.png"); active: root.page == 4; clicked => { if !root.applying && root.dialog-mode == 0 { root.effect-menu = false; root.page = 4; root.action("page",4,""); } } }
+                Nav { pointer-activated => { focus-sink.focus(); } label: "Profiles"; glyph: @image-url("icons/profiles.png"); active: root.page == 5; clicked => { if !root.applying && root.dialog-mode == 0 { root.effect-menu = false; root.page = 5; root.action("page",5,""); } } }
+            }
+        }
+        page-scroll := ScrollView { x: 0px; y: 316px; width: parent.width; height: max(100px,parent.height - self.y - 80px); viewport-width: self.width; viewport-height: max(self.height,root.page-height);
+            Rectangle { x: 0px; y: 0px; width: body.width - 12px; height: max(page-scroll.height,root.page-height);
+                TouchArea { clicked => { focus-sink.focus(); } }
+                if root.page == 0: Rectangle { x: 0px; y: 0px; width: parent.width; height: 322px;
+                    sensor := Card { x: 0px; y: 0px; width: (parent.width - 14px)*0.56; height: 300px;
+                        CardTitle { x: 18px; y: 18px; label: "Sensor"; glyph: @image-url("icons/gauge.png"); }
+                        Label { x: 18px; y: 62px; height: 38px; text: "Polling rate"; }
+                        Rectangle { x: parent.width - 318px; y: 61px; width: 300px; height: 39px; border-radius: 9px; background: #1a1b1e;
+                            Rectangle { x: 3px + root.rate * 73.5px; y: 3px; width: 73.5px; height: 33px; border-radius: 7px; background: #afc5ec; animate x { duration: 230ms; easing: ease-in-out; } }
+                            HorizontalLayout { padding: 3px; spacing: 0px;
+                                for value[i] in ["125 Hz","250 Hz","500 Hz","1000 Hz"]: Rectangle {
+                                    horizontal-stretch: 1; height: 33px; border-radius: 7px;
+                                    // The single sliding pill is the only filled selection.
+                                    background: transparent;
+                                    Text { width: parent.width; height: parent.height; text: value; font-size: 13px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; color: root.rate == i ? #162235 : rate-hit.has-hover ? #f0f1f4 : #abb0bb; }
+                                    rate-focus := FocusScope { key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.number("rate",0,i); return accept; } return reject; } }
+                                    border-width: rate-focus.has-focus ? 1px : 0px; border-color: #8597b2;
+                                    rate-hit := TouchArea { clicked => { focus-sink.focus(); root.number("rate",0,i); } }
+                                }
+                            }
+                        }
+                        Rule { x: 18px; y: 116px; width: parent.width - 36px; }
+                        Label { x: 18px; y: 132px; height: 36px; text: "Lift-off distance"; }
+                        MenuTrigger { x: parent.width - 152px; y: 132px; width: 134px; label: root.lod-options[root.lod]; expanded: root.open-menu == 2; clicked => { root.show-picker(2,sensor.width - 152px,488px + page-scroll.viewport-y,self.width); } }
+                        Rule { x: 18px; y: 182px; width: parent.width - 36px; }
+                        Label { x: 18px; y: 194px; height: 38px; text: "Scroll speed"; }
+                        Slider { x: parent.width - 185px; y: 198px; width: 130px; height: 28px; minimum: 1; maximum: 20; step: 1; value: root.scroll-value; changed(v) => { root.number("scroll-value",0,v); } }
+                        Label { x: parent.width - 43px; y: 194px; width: 25px; height: 38px; text: "" + root.scroll-value; horizontal-alignment: right; }
+                        Rule { x: 18px; y: 241px; width: parent.width - 36px; }
+                        Label { x: 18px; y: 254px; height: 30px; text: "Motion sync"; }
+                        Toggle { pointer-activated => { focus-sink.focus(); } x: parent.width - 64px; y: 256px; checked: root.motion; toggled(v) => { root.number("motion",0,v ? 1 : 0); } }
+                    }
+                    power := Card { x: sensor.width + 14px; y: 0px; width: parent.width - self.x; height: 184px;
+                        CardTitle { x: 18px; y: 18px; label: "Power"; glyph: @image-url("icons/moon.png"); }
+                        Label { x: 18px; y: 60px; height: 36px; text: "Sleep after"; }
+                        MenuTrigger { x: parent.width - 152px; y: 60px; width: 134px; label: root.sleep-options[root.sleep]; expanded: root.open-menu == 3; clicked => { root.show-picker(3,body.width - 164px,416px + page-scroll.viewport-y,self.width); } }
+                        Rule { x: 18px; y: 115px; width: parent.width - 36px; }
+                        Label { x: 18px; y: 137px; height: 30px; text: "Lights off while moving"; }
+                        Toggle { pointer-activated => { focus-sink.focus(); } x: parent.width - 64px; y: 139px; checked: root.movement-off; toggled(v) => { root.number("move-off",0,v ? 1 : 0); } }
+                    }
+                    Card { x: power.x; y: 198px; width: power.width; height: 102px;
+                        CardTitle { x: 18px; y: 15px; label: "Application"; glyph: @image-url("icons/settings.png"); }
+                        Label { x: 18px; y: 54px; height: 28px; text: "Run in background"; color: root.background-supported ? #f0f1f4 : #898f9e; }
+                        Toggle { pointer-activated => { focus-sink.focus(); } x: parent.width - 64px; y: 55px; checked: root.background-enabled; enabled: root.background-supported; toggled(v) => { root.number("background",0,v ? 1 : 0); } }
+                    }
+                }
+                if root.page == 1: Rectangle { x: 0px; y: 0px; width: parent.width; height: 436px;
+                    table := Card { x: 0px; y: 0px; width: (parent.width - 14px)*0.56; height: 426px;
+                        TouchArea { clicked => { focus-sink.focus(); } }
+                        CardTitle { x: 18px; y: 18px; label: "DPI stages"; glyph: @image-url("icons/dpi.png"); }
+                        Caption { x: 18px; y: 57px; height: 24px; text: "Stage"; }
+                        Caption { x: 105px; y: 57px; height: 24px; text: "Sensitivity"; }
+                        Caption { x: parent.width - 218px; y: 57px; height: 24px; text: "LED colour"; }
+                        Caption { x: parent.width - 75px; y: 57px; height: 24px; text: "Enabled"; }
+                        for row[i] in root.dpi-rows: Rectangle { x: 18px; y: 88px + i * 54px; width: parent.width - 36px; height: 40px;
+                            Label { x: 0px; y: 0px; height: 40px; text: "Stage " + (i+1); }
+                            LineEdit { x: 87px; y: 2px; width: 100px; height: 36px; text: row.value; edited(v) => { root.action("dpi-value",i,v); } }
+                            Rectangle { x: parent.width - 200px; y: 15px; width: 10px; height: 10px; border-radius: 5px; background: row.shade; }
+                            Label { x: parent.width - 183px; y: 0px; width: 110px; height: 40px; text: row.label; }
+                            Toggle { pointer-activated => { focus-sink.focus(); } x: parent.width - 46px; y: 7px; checked: row.enabled; toggled(v) => { root.number("dpi-enabled",i,v ? 1 : 0); } }
+                        }
+                    }
+                    Card { x: table.width + 14px; y: 0px; width: parent.width - self.x; height: 184px;
+                        TouchArea { clicked => { focus-sink.focus(); } }
+                        CardTitle { x: 18px; y: 18px; label: "Active stage"; glyph: @image-url("icons/circle.png"); }
+                        Label { x: 18px; y: 62px; height: 36px; text: "Stage"; }
+                        MenuTrigger { x: parent.width - 152px; y: 62px; width: 134px; label: root.stages[root.active-dpi]; expanded: root.open-menu == 4; clicked => { root.show-picker(4,body.width - 164px,418px + page-scroll.viewport-y,self.width); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: 18px; y: 126px; width: parent.width - 36px; label: root.applying ? "Applying..." : "Select stage"; primary: true; enabled: root.can-write; clicked => { root.action("select-stage",0,""); } }
+                    }
+                }
+                if root.page == 2: Rectangle { x: 0px; y: 0px; width: parent.width; height: root.page-height;
+                    lighting := Card { x: 0px; y: 0px; width: (parent.width - 14px)*0.56; height: 116px + (root.has-colour ? 58px : 0px) + (root.has-brightness ? 58px : 0px) + (root.has-speed ? 58px : 0px);
+                        CardTitle { x: 18px; y: 18px; label: "Bottom-strip lighting"; glyph: @image-url("icons/palette.png"); }
+                        Label { x: 18px; y: 60px; width: parent.width - 264px; height: 36px; horizontal-alignment: left; text: "Effect"; }
+                        MenuTrigger { x: parent.width - 234px; y: 60px; width: 216px; label: root.effects[root.effect]; expanded: root.open-menu == 5; clicked => { root.show-picker(5,lighting.width - 234px,416px + page-scroll.viewport-y,self.width); } }
+                        if root.has-colour: Rectangle { x: 18px; y: 118px; width: parent.width - 36px; height: 36px;
+                            Label { x: 0px; y: 0px; width: parent.width - 228px; height: 36px; horizontal-alignment: left; text: "Colour"; } MenuTrigger { x: parent.width - 216px; width: 216px; label: root.colours[root.colour-index]; expanded: root.open-menu == 6; clicked => { root.show-picker(6,lighting.width - 234px,474px + page-scroll.viewport-y,self.width); } } }
+                        if root.has-brightness: Rectangle { x: 18px; y: 118px + (root.has-colour ? 58px : 0px); width: parent.width - 36px; height: 36px;
+                            Label { x: 0px; y: 0px; width: parent.width - 228px; height: 36px; horizontal-alignment: left; text: "Brightness"; } MenuTrigger { x: parent.width - 216px; width: 216px; label: root.brightness-options[root.brightness - 1]; expanded: root.open-menu == 7; clicked => { root.show-picker(7,lighting.width - 234px,474px + (root.has-colour ? 58px : 0px) + page-scroll.viewport-y,self.width); } } }
+                        if root.has-speed: Rectangle { x: 18px; y: 118px + (root.has-colour ? 58px : 0px) + (root.has-brightness ? 58px : 0px); width: parent.width - 36px; height: 36px;
+                            Label { x: 0px; y: 0px; width: parent.width - 228px; height: 36px; horizontal-alignment: left; text: "Speed"; } MenuTrigger { x: parent.width - 216px; width: 216px; label: root.speed-options[root.speed - 1]; expanded: root.open-menu == 8; clicked => { root.show-picker(8,lighting.width - 234px,474px + (root.has-colour ? 58px : 0px) + (root.has-brightness ? 58px : 0px) + page-scroll.viewport-y,self.width); } } }
+                    }
+                    Card { x: lighting.width + 14px; y: 0px; width: parent.width - self.x; height: root.effect == 6 ? 205px : 162px;
+                        CardTitle { x: 18px; y: 18px; label: "Lighting preview"; glyph: @image-url("icons/lighting.png"); }
+                        Rectangle { x: 18px; y: 53px; width: parent.width - 36px; height: 91px; border-radius: 12px; background: #1a1b1e;
+                            if root.effect == 0: Label { width: parent.width; height: parent.height; horizontal-alignment: center; color: #abb0bb; text: "Off"; }
+                            if root.effect != 0 && root.software-quality: Image { x: 14px; y: 28px; width: parent.width - 28px; height: 35px; source: root.led-strip-image; image-fit: fill; }
+                            if root.effect != 0 && !root.software-quality: Rectangle { x: 14px; y: 28px; width: parent.width - 28px; height: 35px; border-radius: 8px; clip: true;
+                                HorizontalLayout { spacing: 0px; for shade in root.led-colours: Rectangle { background: shade; height: 35px; horizontal-stretch: 1;  } }
+                            }
+                        }
+                        if root.effect == 6: Action { pointer-activated => { focus-sink.focus(); } x: 18px; y: 154px; width: parent.width - 36px; label: "Simulate click"; clicked => { root.action("lighting-trigger",0,""); } }
+                    }
+                }
+                if root.page == 3: Rectangle { x: 0px; y: 0px; width: parent.width; height: 350px;
+                    VerticalLayout { spacing: 10px; alignment: start;
+                        for row[i] in root.button-rows: row-card := Card { height: row.hint == "" ? 66px : 110px;
+                            Heading { x: 16px; y: 15px; height: 36px; width: parent.width - 470px; text: ["Front side button","Rear side button","DPI button"][i]; font-size: 15px; }
+                            MenuTrigger { x: parent.width - 438px; y: 15px; width: 198px; label: root.categories[row.category]; expanded: root.open-menu == 9 + i; clicked => { root.show-picker(9+i,body.width - 450px,371px + row-card.y + page-scroll.viewport-y,self.width); } }
+                            MenuTrigger { x: parent.width - 230px; y: 15px; width: 214px; label: row.actions[row.action]; expanded: root.open-menu == 12 + i; clicked => { root.show-picker(12+i,body.width - 242px,371px + row-card.y + page-scroll.viewport-y,self.width); } }
+                            if row.hint != "": Caption { x: 16px; y: 65px; width: parent.width - 462px; height: 30px; text: row.hint; wrap: word-wrap; }
+                            if row.hint != "": LineEdit { x: parent.width - 438px; y: 64px; width: row.capture && root.capture-supported ? 310px : 422px; height: 32px; text: row.parameter; edited(v) => { root.action("parameter",i,v); } }
+                            if row.capture && root.capture-supported: Action { x: parent.width - 118px; y: 64px; width: 102px; height: 32px; label: "Capture"; enabled: !root.capture-active && !root.recording-active && !root.applying && root.dialog-mode == 0; pointer-activated => { focus-sink.focus(); } clicked => { root.action("capture-button",i,""); } }
+                        }
+                    }
+                }
+                if root.page == 4: Rectangle { x: 0px; y: 0px; width: parent.width; height: 430px;
+                    library := Card { x: 0px; y: 0px; width: 218px; height: 424px;
+                        CardTitle { x: 16px; y: 16px; label: "Macro library"; glyph: @image-url("icons/keyboard.png"); }
+                        for name[i] in root.macro-names: ListEntry { pointer-activated => { focus-sink.focus(); } x: 16px; y: 52px + i*44px; width: parent.width - 32px; label: name; detail: "" + (i+1); active: root.macro-slot == i; clicked => { root.number("macro-slot",0,i); } }
+                    }
+                    Card { x: library.width + 14px; y: 0px; width: parent.width - self.x; height: 424px;
+                        LineEdit { x: 17px; y: 17px; width: parent.width - 143px; height: 38px; text <=> root.macro-name; edited(v) => { root.action("macro-name",0,v); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: parent.width - 115px; y: 17px; width: 98px; height: 38px; label: "Validate"; clicked => { root.action("validate-macro",0,""); } }
+                        TextEdit { x: 17px; y: 67px; width: parent.width - 34px; height: 172px; text <=> root.macro-text; edited(v) => { root.action("macro-text",0,v); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: 17px; y: 251px; width: 96px; label: root.recording-active ? "Recording" : "Record"; enabled: root.recording-supported && !root.recording-active; clicked => { root.action("record-macro",0,""); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: 121px; y: 251px; width: 100px; label: "Import"; with-icon: true; glyph: @image-url("icons/import.png"); clicked => { root.action("import-macro",0,""); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: 229px; y: 251px; width: 100px; label: "Export"; with-icon: true; glyph: @image-url("icons/export.png"); clicked => { root.action("export-macro",0,""); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: 337px; y: 251px; width: 89px; label: "Syntax"; clicked => { root.action("syntax",0,""); } }
+                        Action { pointer-activated => { focus-sink.focus(); } x: parent.width - 145px; y: 251px; width: 128px; label: "Restore macro"; ghost: true; clicked => { root.action("restore-macro",0,""); } }
+                        Rule { x: 17px; y: 300px; width: parent.width - 34px; }
+                        MenuTrigger { x: 17px; y: 312px; width: 115px; height: 35px; label: "Line " + root.event-line; expanded: root.open-menu == 15; clicked => { if root.macro-lines.length > 0 { root.show-picker(15,249px,667px + page-scroll.viewport-y,280px); } } }
+                        LineEdit { x: 140px; y: 312px; width: parent.width - 157px; height: 35px; text <=> root.event-text; edited(v) => { root.action("event-text",0,v); } }
+                        HorizontalLayout { x: 17px; y: 359px; width: parent.width - 34px; height: 35px; spacing: 6px;
+                            for name[i] in ["Append","Insert","Replace","Delete","Up","Down"]: Action { pointer-activated => { focus-sink.focus(); } label: name; height: 35px; enabled: i < 2 || (root.macro-lines.length > 0 && (i != 4 || root.macro-line-index > 0) && (i != 5 || root.macro-line-index + 1 < root.macro-lines.length)); clicked => { root.number("edit-event",0,i); } }
+                        }
+                    }
+                }
+                if root.page == 5: Rectangle { x: 0px; y: 0px; width: parent.width; height: root.page-height;
+                    property <length> library-width: min(340px,max(264px,parent.width * 0.30));
+                    property <string> selected-name: root.profile-index >= 0 && root.profile-index < root.profile-names.length ? root.profile-names[root.profile-index] : "";
+                    property <bool> selected-active: root.profile-index == root.active-profile;
+                    // A library, rather than a column of oversized action buttons.
+                    profile-library := Card { x: 0px; y: 0px; width: parent.library-width; height: max(406px, 58px + root.profile-names.length * 54px);
+                        CardTitle { x: 18px; y: 18px; label: "Saved profiles"; glyph: @image-url("icons/profiles.png"); }
+                        for name[i] in root.profile-names: ProfileEntry { x: 12px; y: 56px + i * 54px; width: parent.width - 24px; label: name; selected: root.profile-index == i; active: root.active-profile == i; clicked => { focus-sink.focus(); root.number("profile-index",0,i); } }
+                    }
+                    profile-detail := Rectangle { x: profile-library.width + 14px; y: 0px; width: parent.width - self.x; height: 406px;
+                        property <string> selection: parent.selected-name;
+                        property <bool> is-active: parent.selected-active;
+                        Card { x: 0px; y: 0px; width: parent.width; height: 104px;
+                            Rectangle { x: 18px; y: 24px; width: 56px; height: 56px; border-radius: 12px; background: #343e50;
+                                Image { x: 14px; y: 14px; width: 28px; height: 28px; source: @image-url("icons/profiles.png"); }
+                            }
+                            Caption { x: 90px; y: 20px; height: 20px; text: "Selected profile"; }
+                            Text { x: 90px; y: 42px; width: parent.width - 260px; height: 38px; text: profile-detail.selection; color: #f0f1f4; font-weight: 600; font-size: 23px; vertical-alignment: center; overflow: elide; }
+                            if !profile-detail.is-active: Action { pointer-activated => { focus-sink.focus(); } x: parent.width - 154px; y: 35px; width: 136px; height: 38px; label: "Use profile"; primary: true; clicked => { root.action("load-profile",0,""); } }
+                            if profile-detail.is-active: Rectangle { x: parent.width - 145px; y: 37px; width: 127px; height: 32px; border-radius: 8px; background: #293b34;
+                                Rectangle { x: 12px; y: 12px; width: 8px; height: 8px; border-radius: 4px; background: #83c9a3; }
+                                Text { x: 27px; y: 0px; width: parent.width - 33px; height: parent.height; text: "Active profile"; color: #a5d6ba; font-size: 13px; vertical-alignment: center; }
+                            }
+                        }
+                        Card { x: 0px; y: 118px; width: parent.width; height: 170px;
+                            Heading { x: 18px; y: 15px; height: 26px; text: "Manage profile"; }
+                            Caption { x: 18px; y: 49px; height: 18px; text: "Profile name"; }
+                            name-editor := LineEdit { x: 18px; y: 71px; width: min(440px,parent.width - 132px); height: 38px; text <=> root.new-profile; }
+                            Action { pointer-activated => { focus-sink.focus(); } x: name-editor.x + name-editor.width + 10px; y: 71px; width: 86px; height: 38px; label: "Rename"; clicked => { root.action("rename-profile",0,root.new-profile); } }
+                            Action { pointer-activated => { focus-sink.focus(); } x: 18px; y: 121px; width: 138px; height: 35px; label: "+  New profile"; clicked => { root.action("new-profile",0,root.new-profile); } }
+                            Action { pointer-activated => { focus-sink.focus(); } x: 166px; y: 121px; width: 126px; height: 35px; label: "Duplicate"; clicked => { root.action("duplicate-profile",0,root.new-profile); } }
+                        }
+                        files-card := Card { x: 0px; y: 302px; width: (parent.width - 14px) * 0.58; height: 104px;
+                            Heading { x: 18px; y: 14px; height: 24px; text: "Profile files"; }
+                            Action { pointer-activated => { focus-sink.focus(); } x: 18px; y: 50px; width: min(132px,(parent.width - 44px) / 2); height: 36px; label: "Import"; clicked => { root.action("import-profile",0,root.new-profile); } }
+                            Action { pointer-activated => { focus-sink.focus(); } x: 26px + min(132px,(parent.width - 44px) / 2); y: 50px; width: min(132px,(parent.width - 44px) / 2); height: 36px; label: "Export"; clicked => { root.action("export-profile",0,""); } }
+                        }
+                        Card { x: files-card.width + 14px; y: 302px; width: parent.width - self.x; height: 104px;
+                            Heading { x: 18px; y: 14px; height: 24px; text: "Remove profile"; }
+                            Action { pointer-activated => { focus-sink.focus(); } x: 18px; y: 50px; width: min(150px,parent.width - 36px); height: 36px; label: "Delete selected"; enabled: !profile-detail.is-active; clicked => { root.action("delete-profile",0,""); } }
+                        }
+                    }
+                }
+            }
+        }
+        Rule { x: 0px; y: parent.height - 70px; width: parent.width; }
+        Caption { x: 0px; y: parent.height - 66px; width: parent.width; height: 21px; text: root.notice; overflow: elide; }
+        Image { source: @image-url("icons/profiles.png"); x: 0px; y: body.footer-center - 9px; width: 18px; height: 18px; }
+        Label { x: 25px; y: body.footer-center - 18px; width: 115px; height: 36px; font-size: 14px; text: root.profile-label; overflow: elide; }
+        Action { pointer-activated => { focus-sink.focus(); } x: 140px; y: body.footer-center - 18px; width: 121px; label: "Save profile"; ghost: true; with-icon: true; glyph: @image-url("icons/save.png"); clicked => { root.action("save",0,""); } }
+        Action { pointer-activated => { focus-sink.focus(); } x: 269px; y: body.footer-center - 18px; width: 94px; label: "Reload"; ghost: true; with-icon: true; glyph: @image-url("icons/reload.png"); clicked => { root.action("reload",0,""); } }
+        if root.macro-save-status != "": Caption { x: 375px; y: body.footer-center - 18px; width: parent.width - 525px; height: 36px; text: root.macro-save-status; color: #d0b88e; overflow: elide; }
+        Action { pointer-activated => { focus-sink.focus(); } x: parent.width - 135px; y: body.footer-center - 18px; width: 135px; height: 36px; label: root.applying ? "Applying..." : "Apply changes"; primary: true; enabled: root.can-write && root.page < 5 && (root.page < 3 || root.actual-mode == 1); clicked => { root.action("apply",0,""); } }
+        Rectangle {
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
+            TouchArea { enabled: root.open-menu != 0; clicked => { root.open-menu = 0; focus-sink.focus(); } }
+            menu-panel := Rectangle {
+                x: max(0px,min(root.menu-x,body.width - self.width));
+                property <length> target-y: root.menu-anchor-y + self.height <= body.height - 12px ? root.menu-anchor-y : max(6px,root.menu-anchor-y - 44px - self.height);
+                y: target-y + (root.open-menu != 0 ? 0px : -5px);
+                width: root.menu-width;
+                height: min(310px,root.menu-options.length * 32px + 8px);
+                opacity: root.open-menu != 0 ? 1 : 0;
+                animate opacity { duration: 180ms; easing: ease-in-out; }
+                border-radius: 9px; background: #2c2e33; border-width: 1px; border-color: #454850;
+                if menu-panel.opacity > 0: ScrollView {
+                    x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px;
+                    viewport-width: self.width; viewport-height: root.menu-options.length * 32px;
+                    for entry[i] in root.menu-options: Action { pointer-activated => { focus-sink.focus(); }
+                        x: 0px; y: i * 32px; width: parent.width - 10px; height: 32px;
+                        label: entry; label-weight: 400; enabled: root.open-menu != 0; selected: root.menu-highlight == i; ghost: true; left-align: true;
+                        clicked => { root.choose-menu(i); }
+                    }
+                }
+            }
+        }
+        // Ignore pointer interaction while the confirmed hardware transaction runs.
+        if root.applying: TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; clicked => { focus-sink.focus(); } }
+        // Explicit in-window confirmation, above all other page content. No native modal loop.
+        if root.dialog-mode == 1 || root.dialog-mode == 2 || root.dialog-mode == 5: Rectangle {
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
+            background: #00000099;
+            TouchArea { clicked => { focus-sink.focus(); } }
+            Card {
+                x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+                width: min(680px,parent.width - 64px);
+                height: min(parent.height - 48px,max(root.dialog-mode == 1 ? 206px : 254px,root.dialog-rows * 22px + 140px));
+                border-width: 1px; border-color: #454850;
+                TouchArea { clicked => { focus-sink.focus(); } }
+                Heading { x: 24px; y: 19px; width: parent.width - 48px; height: 30px; text: root.dialog-mode == 1 ? "Apply changes?" : root.dialog-mode == 5 ? "Unsaved macro changes" : "Configuration stopped"; font-size: 21px; }
+                Rule { x: 24px; y: 59px; width: parent.width - 48px; }
+                ScrollView {
+                    x: 24px; y: 73px; width: parent.width - 48px; height: parent.height - 140px;
+                    viewport-width: self.width;
+                    viewport-height: max(self.height,root.dialog-rows * 22px);
+                    Text { x: 0px; y: 0px; width: parent.width - 14px; height: root.dialog-rows * 22px; text: root.dialog-text; font-size: 15px; color: #e4e8ed; wrap: word-wrap; vertical-alignment: top; }
+                }
+                if root.dialog-mode != 5: Action { x: parent.width - (root.dialog-mode == 1 ? 244px : 120px); y: parent.height - 54px; width: 96px; label: root.dialog-mode == 1 ? "Cancel" : "Close"; clicked => { root.action("cancel-dialog",0,""); } }
+                if root.dialog-mode == 1: Action { x: parent.width - 136px; y: parent.height - 54px; width: 112px; label: "Apply"; primary: true; enabled: root.write-ready && !root.refreshing; clicked => { root.action("confirm-apply",0,""); } }
+                if root.dialog-mode == 5: Action { x: parent.width - 368px; y: parent.height - 54px; width: 144px; label: "Keep editing"; primary: true; pointer-activated => { focus-sink.focus(); } clicked => { root.action("cancel-dialog",0,""); } }
+                if root.dialog-mode == 5: Action { x: parent.width - 214px; y: parent.height - 54px; width: 190px; label: root.discard-label; pointer-activated => { focus-sink.focus(); } clicked => { root.action("confirm-discard",0,""); } }
+            }
+        }
+    }
+    // Integrated assignment capture. No secondary Win32 window.
+    if root.dialog-mode == 3: Rectangle {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        background: #00000099;
+        TouchArea { pointer-event(event) => { if event.kind == PointerEventKind.down { focus-sink.focus(); root.action("capture-outside",0,""); } } }
+        Card {
+            x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+            width: 550px; height: 328px; border-width: 1px; border-color: #454850;
+            TouchArea { pointer-event(event) => { if event.kind == PointerEventKind.down { focus-sink.focus(); root.action("capture-outside",0,""); } } }
+            Image { x: 24px; y: 23px; width: 24px; height: 24px; source: root.capture-mouse-mode ? @image-url("icons/mouse.png") : @image-url("icons/keyboard.png"); }
+            Heading { x: 60px; y: 19px; width: parent.width - 84px; height: 32px; text: root.capture-title; font-size: 21px; }
+            Caption { x: 24px; y: 58px; width: parent.width - 48px; height: 43px; text: root.capture-instruction; wrap: word-wrap; }
+            Rectangle {
+                x: 24px; y: 112px; width: parent.width - 48px; height: 92px; border-radius: 11px;
+                background: root.capture-ready ? #283747 : root.capture-listening ? #2b3441 : #1b1d21;
+                border-width: 1px; border-color: root.capture-error ? #bc7780 : root.capture-ready || root.capture-listening ? #859dbe : #35373d;
+                animate background { duration: 150ms; easing: ease-in-out; }
+                animate border-color { duration: 150ms; easing: ease-in-out; }
+                Text {
+                    x: 15px; y: 0px; width: parent.width - 30px; height: parent.height;
+                    text: root.capture-label != "" ? root.capture-label : root.capture-listening ? (root.capture-mouse-mode ? "Click here" : "Listening...") : "Waiting for input";
+                    color: root.capture-label != "" ? #e0edff : #a9b0bb; font-size: root.capture-label != "" ? 25px : 17px;
+                    font-weight: root.capture-label != "" ? 600 : 400; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap;
+                }
+                pad := TouchArea {
+                    pointer-event(event) => {
+                        if root.capture-listening && (event.kind == PointerEventKind.down || event.kind == PointerEventKind.up) {
+                            if self.mouse-x < 0px || self.mouse-y < 0px || self.mouse-x >= self.width || self.mouse-y >= self.height {
+                                root.action("capture-outside",0,"");
+                            } else {
+                                root.action(event.kind == PointerEventKind.down ? "capture-mouse-down" : "capture-mouse-up",event.button == PointerEventButton.left ? 0 : event.button == PointerEventButton.right ? 1 : event.button == PointerEventButton.middle ? 2 : 3,"");
+                            }
+                        }
+                    }
+                }
+            }
+            Text { x: 24px; y: 213px; width: parent.width - 48px; height: 47px; text: root.capture-status;
+                font-size: 14px; color: root.capture-error ? #e4a0a6 : root.capture-ready ? #a5d6ba : #abb0bb; wrap: word-wrap; vertical-alignment: center;
+            }
+            Action { x: 24px; y: 270px; width: 145px; height: 36px; label: root.capture-ready || root.capture-error ? "Try again" : root.capture-listening ? "Listening..." : "Start capture";
+                enabled: !root.capture-listening; pointer-activated => { focus-sink.focus(); } clicked => { root.action("capture-start",0,""); }
+            }
+            Action { x: parent.width - 247px; y: 270px; width: 91px; height: 36px; label: "Cancel"; pointer-activated => { focus-sink.focus(); } clicked => { root.action("cancel-dialog",0,""); } }
+            Action { x: parent.width - 146px; y: 270px; width: 122px; height: 36px; label: "Use selection"; primary: true; enabled: root.capture-ready; pointer-activated => { focus-sink.focus(); } clicked => { root.action("capture-use",0,""); } }
+        }
+    }
+    // Recorder uses the same card geometry as record_session::regions.
+    if root.dialog-mode == 4: Rectangle {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        background: #00000099;
+        TouchArea { clicked => { focus-sink.focus(); root.action("record-outside",0,""); } }
+        Card {
+            x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+            width: 680px; height: 626px; border-width: 1px; border-color: #454850;
+            TouchArea { clicked => { focus-sink.focus(); root.action("record-outside",0,""); } }
+            Image { x: 24px; y: 23px; width: 24px; height: 24px; source: @image-url("icons/keyboard.png"); }
+            Heading { x: 60px; y: 19px; width: 596px; height: 30px; font-size: 21px; text: "Record macro"; }
+            Caption { x: 24px; y: 51px; width: 632px; height: 25px; text: "Press keys or click in the recording area. Release every input before stopping."; }
+            Label { x: 24px; y: 87px; width: 77px; height: 38px; text: "Timing"; }
+            Rectangle {
+                x: 102px; y: 87px; width: 414px; height: 38px; border-radius: 9px; background: #1a1b1e;
+                Rectangle { x: 3px + root.record-timing * 136px; y: 3px; width: 136px; height: 32px; border-radius: 7px; background: root.record-listening ? #343e50 : #afc5ec; animate x { duration: 230ms; easing: ease-in-out; } }
+                HorizontalLayout { padding: 3px; spacing: 0px;
+                    for name[i] in ["Measured","Fixed delay","No delays"]: Rectangle {
+                        horizontal-stretch: 1; height: 32px; border-radius: 7px; background: transparent;
+                        Text { width: parent.width; height: parent.height; text: name; font-size: 14px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center;
+                            color: root.record-listening ? (root.record-timing == i ? #d9e6ff : #898f9e) : root.record-timing == i ? #162235 : timing-hit.has-hover ? #f0f1f4 : #abb0bb; }
+                        timing-focus := FocusScope { enabled: !root.record-listening; key-pressed(event) => { if event.text == Key.Return || event.text == " " { root.record-timing = i; return accept; } return reject; } }
+                        border-width: timing-focus.has-focus ? 1px : 0px; border-color: #8597b2;
+                        timing-hit := TouchArea { enabled: !root.record-listening; clicked => { focus-sink.focus(); root.record-timing = i; } }
+                    }
+                }
+            }
+            if root.record-timing == 1 && !root.record-listening: LineEdit { x: 528px; y: 87px; width: 84px; height: 38px; text <=> root.record-fixed; }
+            if root.record-timing == 1 && root.record-listening: Label { x: 528px; y: 87px; width: 84px; height: 38px; text: root.record-fixed; horizontal-alignment: center; }
+            if root.record-timing == 1: Caption { x: 620px; y: 87px; width: 36px; height: 38px; text: "ms"; }
+            Label { x: 24px; y: 137px; width: 565px; height: 36px; text: "Record cursor movement (approximate)"; }
+            Toggle { x: 610px; y: 142px; checked: root.record-movement; enabled: !root.record-listening; pointer-activated => { focus-sink.focus(); } toggled(v) => { root.record-movement = v; } }
+            Action { x: 384px; y: 185px; width: 148px; height: 36px; label: "Start recording"; primary: !root.record-listening; enabled: !root.record-listening; pointer-activated => { focus-sink.focus(); } clicked => { root.action("record-start",0,""); } }
+            Action { x: 540px; y: 185px; width: 116px; height: 36px; label: "Stop"; primary: root.record-listening; enabled: root.record-listening; pointer-activated => { focus-sink.focus(); } clicked => { root.action("record-stop",0,""); } }
+            Rectangle {
+                x: 24px; y: 237px; width: 632px; height: 83px; border-radius: 9px;
+                background: root.record-listening ? #2b3441 : #1b1d21; border-width: 1px;
+                border-color: root.record-listening ? #859dbe : #35373d;
+                animate background { duration: 150ms; easing: ease-in-out; }
+                Text { width: parent.width; height: parent.height; horizontal-alignment: center; vertical-alignment: center; color: root.record-listening ? #d9e6ff : #abb0bb; font-size: 17px; text: root.record-listening ? "Recording area • listening" : "Recording area"; }
+            }
+            Text { x: 24px; y: 328px; width: 632px; height: 40px; text: root.record-status; color: root.record-error ? #e4a0a6 : root.record-ready ? #a5d6ba : #abb0bb; font-size: 14px; wrap: word-wrap; vertical-alignment: center; }
+            Caption { x: 24px; y: 374px; width: 632px; height: 24px; text: "Recorded events"; }
+            TextEdit { x: 24px; y: 402px; width: 632px; height: 126px; text: root.record-text; read-only: true; }
+            Text { x: 24px; y: 534px; width: 632px; height: 20px; color: #abb0bb; font-size: 12px; text: root.record-replace-confirm ? "Replace all existing events? Click Confirm replace to proceed." : "Movement uses cursor pixels, not raw counts. Wheel events are unsupported."; vertical-alignment: center; }
+            Action { x: 24px; y: 566px; width: 88px; height: 36px; label: "Cancel"; ghost: true; pointer-activated => { focus-sink.focus(); } clicked => { root.action("cancel-dialog",0,""); } }
+            Action { x: 316px; y: 566px; width: 161px; height: 36px; label: root.record-replace-confirm ? "Confirm replace" : "Replace events"; enabled: root.record-ready; pointer-activated => { focus-sink.focus(); } clicked => { root.action("record-replace",0,""); } }
+            Action { x: 485px; y: 566px; width: 171px; height: 36px; label: "Append recording"; primary: true; enabled: root.record-ready; pointer-activated => { focus-sink.focus(); } clicked => { root.action("record-append",0,""); } }
+        }
+    }
+}

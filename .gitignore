@@ -1,0 +1,33 @@
+# Cargo build products (both manifests), private packages and diagnostic builds
+/target/
+/modern/target/
+/modern/target-*/
+/dist/
+*.exe
+*.dll
+*.pdb
+*.zip
+
+# User-owned settings, profile banks, recovery journals and logs
+PegasusControl.*.txt
+PegasusControl.*.bin
+settings.json
+/profiles/
+/macros/
+/logs/
+*.pgmacro
+*.pgprofile
+*.pcap
+*.pcapng
+*.etl
+*.log
+
+# Editors and local machine files
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+Thumbs.db

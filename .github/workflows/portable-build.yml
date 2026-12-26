@@ -1,0 +1,50 @@
+name: Portable candidate
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_private_candidate:
+        description: Build a private candidate for review (not a public release)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ github.event.repository.private && inputs.confirm_private_candidate }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Require license and lockfiles
+        shell: pwsh
+        run: |
+          if (!(Test-Path LICENSE) -or !(Test-Path modern/Cargo.lock) -or !(Test-Path Cargo.lock)) {
+            throw 'Complete license review and commit both lockfiles before uploading artifacts.'
+          }
+      - name: Install validated Rust 1.100.1 x64 MSVC
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal
+          rustup default 1.100.1-x86_64-pc-windows-msvc
+      - name: Core tests
+        run: cargo test --locked
+      - name: Modern tests
+        run: cargo test --locked --manifest-path modern/Cargo.toml
+      - name: Package portable build
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\package-portable.ps1"
+      - name: Package matching corresponding-source candidate
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\package-corresponding-source.ps1"
+      - name: Store portable and source candidates for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: pegasus-control-release-candidate
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7

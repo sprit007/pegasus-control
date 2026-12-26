@@ -1,0 +1,26 @@
+[package]
+name = "pegasus-control"
+version = "0.26.0"
+edition = "2021"
+license = "GPL-3.0-only"
+default-run = "pegasus-control"
+description = "Independent Pegasus mouse configuration core"
+
+[target.'cfg(windows)'.dependencies]
+hidapi = "2.6"
+
+[features]
+tray-diagnostic = []
+
+[[bin]]
+name = "pegasus-tray-diagnostic"
+path = "diagnostics/tray_diagnostic.rs"
+required-features = ["tray-diagnostic"]
+test = false
+bench = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

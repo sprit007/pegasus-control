@@ -1,0 +1,35 @@
+[package]
+name = "pegasus-control-modern"
+version = "0.36.19"
+edition = "2021"
+license = "GPL-3.0-only"
+build = "build.rs"
+default-run = "pegasus-control-modern"
+[dependencies]
+pegasus-control = { path = ".." }
+slint = { version = "=1.16.1", default-features = false, features = ["std", "backend-winit", "compat-1-2", "accessibility"] }
+[build-dependencies]
+slint-build = "=1.16.1"
+
+[features]
+default = ["software-repaired"]
+software = ["slint/renderer-software"]
+# Validated low-memory renderer with explicit restore repair and native text.
+software-repaired = ["software"]
+gpu = ["slint/renderer-femtovg"]
+# Isolated foreground experiment; not part of the default build.
+gpu-wgpu = ["slint/renderer-femtovg-wgpu"]
+
+# Opt-in experiment: excluded from normal builds and tests.
+diagnostics = []
+
+[[bin]]
+name = "pegasus-gpu-baseline"
+path = "diagnostics/gpu_baseline.rs"
+required-features = ["gpu", "diagnostics"]
+test = false
+bench = false
+
+[profile.release]
+opt-level = 2
+strip = true
