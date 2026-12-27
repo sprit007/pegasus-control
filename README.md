@@ -47,6 +47,21 @@ Memory and CPU usage were measured on one Windows 11 x64 system over a 15-second
 
 Working set is the memory currently in RAM; private commit is committed memory that is private to the process. Actual usage may vary depending on your system.
 
+## Security and verification
+
+The Windows x64 executables in v1.0.0 were scanned on VirusTotal on 27 December 2026.
+
+| Executable | Detections | Report |
+| --- | ---: | --- |
+| Main application | 0/69 | [VirusTotal](https://www.virustotal.com/gui/file/0245a0b338212237d48248e30b7c9f70be6fe7de56bf0de7f0f6b0cb76c81785) |
+| Background tray | 0/70 | [VirusTotal](https://www.virustotal.com/gui/file/36fd6152bdb745fc993e1c8d9136c40e196980503e562f9a8abd455bb305a77d) |
+
+The files matched the release SHA-256 checksums. The security review also included Rust dependency checks, source review, Windows Process Monitor testing and a privacy review.
+
+For verification, compare the downloaded files with the SHA-256 checksums provided in the release. The executables are currently unsigned. Antivirus results can change over time and do not guarantee security.
+
+See the [security review](docs/SECURITY-AUDIT.md) for findings and limitations, and the [security policy](SECURITY.md) for reporting vulnerabilities.
+
 ## Build and test
 
 Use Windows x64 with Rust 1.100.1 (MSVC) and Visual Studio C++ Build Tools. Run from the repository root in PowerShell. Both Cargo lockfiles must be present. The included lockfiles keep dependency versions consistent with the tested build.
