@@ -1,6 +1,6 @@
 # Corresponding Source distribution plan (GPLv3)
 
-The project owner selected GPL-3.0-only for the combined open-source product.
+Pegasus Control uses GPL-3.0-only for its project-authored source and the GPLv3 licensing option for Slint.
 The two executable portable ZIP remains separate from any source archive.
 Do not make a binary release public until its complete matching Corresponding
 Source is available with equivalent access at no additional charge.

@@ -5,7 +5,7 @@ General Public License version 3 only (GPL-3.0-only). See LICENSE.
 
 Copyright (c) 2026 sprit007.
 
-Public project maintainer credit: sprit007.
+Maintainer: sprit007.
 
 Third-party software, icons, license texts and other separately attributed
 material retain their original terms. The Slint 1.16.1 framework is used under

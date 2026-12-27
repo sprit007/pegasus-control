@@ -5,13 +5,13 @@ Independent mouse configuration utility for Kreo Pegasus.
 
 GET STARTED
 
-Extract the complete ZIP into a folder you own, such as Documents\PegasusControl.
+Extract the complete ZIP into a writable folder, such as Documents\PegasusControl.
 Run pegasus-control-modern.exe. Do not run pegasus-control-tray.exe manually.
 Keep the two executable files together and retain their original filenames.
 
 There is no installer, service, registry startup entry, or Rust toolchain
-required to use the packaged application. Windows 10 (recent releases) or
-Windows 11 x64 is intended; the tested target is Windows 11.
+required to use the packaged application. The validated target is Windows 11
+x64. Other Windows versions have not been validated.
 
 The first launch starts with local default settings if no saved profile exists.
 The settings displayed by the editor are not a complete hardware readback.

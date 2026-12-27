@@ -1,6 +1,6 @@
 # Initial dependency audit — 0.36.19
 
-Input: owner-provided lockfile and initial notice inventory from the successful Windows portable package.
+Input: the validated lockfile and initial notice inventory from the Windows portable package.
 
 - Rust: 1.100.1, x86_64-pc-windows-msvc
 - Modern lockfile package records: 644 (including optional/platform-specific dependencies and local crates)
@@ -79,4 +79,4 @@ This is a preliminary review, not a legal compliance determination or a runtime 
 | vtable-0.4.0 | MIT OR Apache-2.0 |
 | vtable-macro-0.4.0 | MIT OR Apache-2.0 |
 
-The 11 Slint packages in the initial inventory declare the alternative GPL-3.0-only, Royalty-free 2.0 and Software 3.0 licensing routes. At the time of this initial audit the license decision was deferred; the owner subsequently selected GPLv3. Do not make this candidate public yet.
+The 11 Slint packages in the initial inventory declare the alternative GPL-3.0-only, Royalty-free 2.0 and Software 3.0 licensing routes. This initial audit predates the decision to adopt GPL-3.0-only. See [the follow-up audit](DEPENDENCY-AUDIT-FOLLOWUP.md) for the subsequent notice recovery and current review status.

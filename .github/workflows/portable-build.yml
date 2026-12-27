@@ -31,6 +31,17 @@ jobs:
         run: |
           rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal
           rustup default 1.100.1-x86_64-pc-windows-msvc
+      # Cache dependencies for both Cargo projects, not Pegasus Control binaries.
+      - name: Restore Rust dependency cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: pegasus-windows-x64-software-v1
+          workspaces: |
+            . -> target
+            modern -> target
+          cache-bin: 'false'
+          cache-workspace-crates: 'false'
+          save-if: 'false'
       - name: Core tests
         run: cargo test --locked
       - name: Modern tests
@@ -41,10 +52,20 @@ jobs:
       - name: Package matching corresponding-source candidate
         shell: pwsh
         run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\package-corresponding-source.ps1"
+      - name: Record ZIP checksums
+        shell: pwsh
+        run: |
+          $zips = @(Get-ChildItem -LiteralPath dist -File -Filter '*.zip')
+          if ($zips.Count -ne 2) { throw 'Expected one portable ZIP and one source ZIP.' }
+          $zips | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -LiteralPath dist/SHA256SUMS.txt -Encoding ascii
       - name: Store portable and source candidates for review
         uses: actions/upload-artifact@v4
         with:
           name: pegasus-control-release-candidate
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7

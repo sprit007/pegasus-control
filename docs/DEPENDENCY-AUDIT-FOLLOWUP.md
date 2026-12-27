@@ -1,6 +1,6 @@
 # Follow-up dependency notice audit — Stage 0.36.19
 
-Source: owner-provided dependency-audit-3818a971.zip. The ZIP integrity check passed. The active counts include normal and build dependencies, not only linked runtime components.
+Source: the dependency audit archive generated from the validated Windows build. The ZIP integrity check passed. The active counts include normal and build dependencies, not only linked runtime components.
 
 | Metric | Count |
 |---|---:|
@@ -11,9 +11,9 @@ Source: owner-provided dependency-audit-3818a971.zip. The ZIP integrity check pa
 | Missing in enabled graph | 15 |
 | Missing outside enabled graph | 4 |
 
-The exact Slint 1.16.1 GPLv3, Royalty-free 2.0 and Software 3.0 license texts were present in this audit. The project owner subsequently selected GPLv3. No license conflicts were established merely by counting flags; missing texts require review.
+The exact Slint 1.16.1 GPLv3, Royalty-free 2.0 and Software 3.0 license texts were present in this audit. Pegasus Control subsequently adopted GPL-3.0-only. No license conflicts were established merely by counting flags; missing texts require review.
 
-## Enabled graph: missing recognized notice files
+## Enabled graph: initially missing recognized notice files (recovered below)
 
 | Crate | Declared license |
 |---|---|
@@ -44,17 +44,17 @@ The exact Slint 1.16.1 GPLv3, Royalty-free 2.0 and Software 3.0 license texts we
 
 These four are not required by the current default normal/build package tree. Retain their separate review status if future builds enable optional GPU features.
 
-## Next step
+## Notice recovery procedure
 
-Run tools/recover-missing-notices.ps1 on the already validated Windows candidate. It uses Cargo package VCS metadata to locate exact GitHub revisions; it downloads only candidate notice files from those revisions and records URLs and SHA256 hashes. It never executes downloaded content or writes into app code. Any unresolved items are flagged rather than assumed compliant. Review retrieved texts and relevant upstream notices before public release.
+The audit used tools/recover-missing-notices.ps1 on the validated Windows candidate. It uses Cargo package VCS metadata to locate exact GitHub revisions; it downloads only candidate notice files from those revisions and records URLs and SHA256 hashes. It never executes downloaded content or writes into app code. Any unresolved items are flagged rather than assumed compliant. Review retrieved texts and relevant upstream notices before public release.
 
 ## License choice
 
-For a fully open-source combined release, GPLv3 is Slint’s documented open-source route. MIT for the project source may instead be considered along with Slint’s separate licensing and attribution terms. The owner selected GPL-3.0-only for the first public release; this section preserves the alternatives considered during the audit.
+For a fully open-source combined release, GPLv3 is Slint’s documented open-source route. MIT for the project source may instead be considered along with Slint’s separate licensing and attribution terms. Pegasus Control is licensed under GPL-3.0-only; this section preserves the alternatives considered during the audit.
 
 ## Recovered exact-version notices
 
-The owner returned upstream-notice-review-178afd5a.zip. All 15 default-graph
+The exact-revision upstream notice review archive was verified. All 15 default-graph
 gaps returned candidate notice files (30 documents); every document's SHA256
 matched its recorded provenance. These files are kept in
 release/third-party-notices/ with the original URLs and hashes. The packaging

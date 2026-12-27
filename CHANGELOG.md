@@ -7,7 +7,7 @@
 - Low-memory software renderer with explicit window restoration repair.
 - Native tray handoff including preservation of unsaved drafts.
 - Portable packaging with two executables and local profile storage.
-- Comprehensive owner-reported configuration, recording, profile, connection and tray acceptance tests.
+- Configuration, macro recording, profile, connection and tray behavior verified through hands-on hardware acceptance tests.
 
 ## Upcoming first public release
 
