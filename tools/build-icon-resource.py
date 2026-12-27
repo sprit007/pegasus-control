@@ -69,7 +69,7 @@ def version_block(key, value=b"", text=False, children=()):
     return struct.pack("<H", len(body)) + body[2:]
 
 def version_resource(binary, description):
-    version = "0.36.19"
+    version = "1.0.0"
     major, minor, patch = map(int, version.split("."))
     ms, ls = major << 16 | minor, patch << 16
     fixed = struct.pack("<13I", 0xFEEF04BD, 0x00010000, ms, ls, ms, ls,

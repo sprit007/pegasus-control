@@ -1,25 +1,11 @@
-# Repository preparation
+# Preparing a release
 
-Use a separate clean candidate directory; never initialize or upload the old
-development directory with personal data, logs, original captures or build
-outputs. Pegasus Control uses GPL-3.0-only with maintainer and copyright attribution to sprit007.
+Keep development builds and personal mouse settings separate from the repository.
 
-1. Run the two locked Cargo test suites and create a fresh portable package.
-2. Confirm the source tree, README, credits and license notices, review a
-   current screenshot for privacy before including it.
-3. After confirming the repository name/account, initialize Git in the
-   candidate. Inspect the staged file list before the first commit.
-4. Create an empty **private** GitHub repository, push the first commit, and
-   inspect the Windows CI checks. Do not publish or tag a public release yet.
-5. Manually run the private portable workflow if desired. It will test, build
-   the GUI/tray and create a separate source archive from the same clean Git
-   commit. The source collector selects enabled normal/build registry
-   packages and verifies the original cached .crate archives against both
-   lockfiles. It does not copy personal settings or include optional GPU
-   dependencies simply because they appear in the lockfile.
-6. Review both outputs (including complete source availability and license
-   terms), then prepare v1.0.0 and approve publication only after completing the release checklist.
+1. Update the application version, Cargo manifests and lockfiles, Windows version resources, source directions and changelog together.
+2. Run the Windows checks and review the results.
+3. Run the **Portable build** workflow on the intended release commit. Confirm the build when asked. It creates both a portable ZIP and a matching source ZIP for review; it does not publish a release. After the repository becomes public, the workflow only accepts version tags.
+4. Verify the ZIP checksums, source contents, third-party notices and a short portable smoke test.
+5. Review and approve the release checklist. Tag the verified commit and publish the portable ZIP, matching source ZIP and SHA256SUMS.txt together.
 
-The matching-source script requires a clean committed Git tree and the
-original Cargo archive cache. Its Windows run is not yet verified. The
-current production app version stays at 0.36.19.
+The source-archive script requires a clean Git revision and the matching original Cargo source archives. It is intended for the default Windows x64 build. Optional graphics configurations require their own dependency and license review.

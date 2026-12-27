@@ -3637,14 +3637,14 @@ checksum = "35fb2e5f958ec131621fdd531e9fc186ed768cbe395337403ae56c17a74c68ec"
 
 [[package]]
 name = "pegasus-control"
-version = "0.26.0"
+version = "1.0.0"
 dependencies = [
  "hidapi",
 ]
 
 [[package]]
 name = "pegasus-control-modern"
-version = "0.36.19"
+version = "1.0.0"
 dependencies = [
  "pegasus-control",
  "slint",

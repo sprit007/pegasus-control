@@ -3,7 +3,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $target = 'x86_64-pc-windows-msvc'
-$version = '0.36.19'
+$version = '1.0.0'
 . (Join-Path $PSScriptRoot 'dependency-notices.ps1')
 $metadata = @()
 foreach ($manifest in @((Join-Path $root 'Cargo.toml'),(Join-Path $root 'modern\Cargo.toml'))) {

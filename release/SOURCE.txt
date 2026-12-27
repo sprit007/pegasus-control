@@ -1,14 +1,20 @@
-Pegasus Control 0.36.19 source information
+Pegasus Control 1.0.0 - Source code
 
-License: GPL-3.0-only. See LICENSE.txt.
+Project license: GNU GPL version 3 only (GPL-3.0-only).
+See LICENSE.txt and COPYRIGHT.txt. Third-party licenses are in THIRD-PARTY.
 
-This is a private release candidate. Its matching original project source is
-the Pegasus Control 0.36.19 GPLv3 repository candidate with the two Cargo
-lockfiles and Rust 1.100.1 toolchain configuration. No public repository or
-public source download URL has been assigned yet.
+Matching source and portable downloads:
+https://github.com/sprit007/pegasus-control/releases/tag/v1.0.0
 
-Before public distribution, provide complete matching Corresponding Source
-including necessary dependency source and build scripts, with equivalent free
-access alongside the binary. Update these instructions with the actual
-release source location before publication. See docs/SOURCE-DISTRIBUTION.md
-in the source candidate.
+For the published release, download the matching
+PegasusControl-1.0.0-source-<commit>.zip from that page.
+It contains the exact project source, build instructions, both Cargo
+lockfiles, and verified source archives for the enabled Windows x64
+build dependencies. SOURCE-README.txt identifies the Git commit.
+The SHA256SUMS.txt on the release page identifies the two ZIP files.
+
+Repository: https://github.com/sprit007/pegasus-control
+
+If this package is being reviewed before publication, the matching source
+ZIP is supplied alongside it in the same build artifact. Do not publish the
+binary without making the matching source archive available as well.

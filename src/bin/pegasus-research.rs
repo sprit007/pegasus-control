@@ -16,7 +16,7 @@ fn run() -> Result<(),String> {
     };
     if !(5..=180).contains(&seconds) {return Err("Duration must be 5–180 seconds".into());}
     if raw && mode!=Mode::Wireless{return Err("--activity is only for the validated receiver path".into());}
-    println!("Pegasus Stage 26 read-only status trace. No configuration or firmware commands.");
+    println!("Pegasus Control read-only status trace. No configuration or firmware commands.");
     println!("Close all other Pegasus software before this trace. Mode={mode:?} seconds={seconds}");
     let start=Instant::now();
     let log=|message:&str| println!("{:>8.3}s {}",start.elapsed().as_secs_f64(),message);

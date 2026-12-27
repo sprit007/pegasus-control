@@ -123,7 +123,7 @@ component ProfileEntry inherits Rectangle {
     entry-hit := TouchArea { clicked => { root.clicked(); } }
 }
 export component MainWindow inherits Window {
-    title: "Pegasus Control - 0.36.19";
+    title: "Pegasus Control - 1.0.0";
     icon: @image-url("icons/pegasus-control.png");
     // Change a barely distinguishable background colour to invalidate the entire
     // software surface after resize/restore. No repeating animation or idle repaint.
@@ -318,7 +318,7 @@ export component MainWindow inherits Window {
         // One device name. Its entire text box shares the icon's exact center.
         if root.brand-rendered: Image { x: 68px; y: 12px; width: 300px; height: 56px; source: root.brand-image; }
         if !root.brand-rendered: Text { x: 68px; y: 12px; width: 300px; height: 56px; text: "Kreo Pegasus"; font-size: root.software-quality ? 26px : 20px; font-weight: 700; color: #f0f1f4; vertical-alignment: center; }
-        Caption { x: parent.width - 200px; y: 29px; width: 200px; height: 20px; text: "0.36.19"; horizontal-alignment: right; }
+        Caption { x: parent.width - 200px; y: 29px; width: 200px; height: 20px; text: "1.0.0"; horizontal-alignment: right; }
         Rule { x: 0px; y: 80px; width: parent.width; }
         // Telemetry
         connection-card := Card { x: 0px; y: 96px; width: root.connection == 3 ? parent.width * 0.55 - 6px : (parent.width - 24px) * 0.40; height: 134px;

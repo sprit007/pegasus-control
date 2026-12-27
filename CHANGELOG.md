@@ -1,17 +1,23 @@
 # Changelog
 
-## 0.36.19 (validated development build)
+## 1.0.0
 
-- Approved original Pegasus Control branding and high-DPI tray icon.
-- Standard Windows display names: Pegasus Control and Pegasus Control (Background).
-- Low-memory software renderer with explicit window restoration repair.
-- Native tray handoff including preservation of unsaved drafts.
-- Portable packaging with two executables and local profile storage.
-- Configuration, macro recording, profile, connection and tray behavior verified through hands-on hardware acceptance tests.
+First public release of Pegasus Control.
 
-## Upcoming first public release
+- Configure polling rate, DPI, lighting, button assignments and supported power settings.
+- Record, edit, save and assign macros.
+- Manage local profiles and import or export configurations.
+- View connection status and available battery information.
+- Close to the lightweight system tray process and restore unsaved changes.
+- Portable Windows x64 build with no installer.
+- GPL-3.0-only project license, third-party notices, matching source archive and checksums.
 
-- GPLv3 selected; exact-version upstream notices recovered for all known missing notices in the default dependency graph.
-- Source and portable release reproducibility checks on Windows x64 and GitHub Actions.
-- Public README, screenshots and issue reporting.
-- First version tag after release gates pass.
+Tested on Windows 11 x64 with a Kreo Pegasus. Bluetooth is monitoring-only, and the USB lights-off-while-moving limitation is documented in the README.
+
+## 0.36.19 (development milestone)
+
+- Final application branding and high-DPI tray icon.
+- Low-memory rendering and window restoration improvements.
+- Native tray handoff with unsaved draft recovery.
+- Verified Windows configuration, recording, profiles and background operation.
+- Initial GitHub Actions test and portable packaging workflows.

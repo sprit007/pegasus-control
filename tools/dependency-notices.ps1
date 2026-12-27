@@ -29,24 +29,25 @@ function Export-DependencyNotices {
             $packagePrefix = [System.IO.Path]::GetFullPath($packageDir).TrimEnd([char]92) + [char]92
             $licence = if ($pkg.license) { [string]$pkg.license } else { '(not specified)' }
             $inventory.Add("$label | $licence | $($pkg.source)")
-            $files = @(Get-ChildItem -LiteralPath $packageDir -File -ErrorAction Stop | Where-Object {
-                $_.Name -match '^(LICENSE|LICENCE|COPYING|NOTICE|COPYRIGHT|UNLICENSE|OFL|LEGAL)([._-].*)?$'
-            })
-            # Crates such as Slint may distribute SPDX-named notices in LICENSES/.
-            # Preserve relative paths to avoid flattening distinct notices.
-            foreach ($sub in @(Get-ChildItem -LiteralPath $packageDir -Directory | Where-Object {
-                $_.Name -match '^(LICENSES?|LICENCES?|COPYING|NOTICES?|COPYRIGHTS?)$' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
-            })) {
-                # Traverse only real directories, not reparse points.
-                $pending = New-Object 'System.Collections.Generic.Queue[string]'
-                $pending.Enqueue($sub.FullName)
-                while ($pending.Count -gt 0) {
-                    $here = $pending.Dequeue()
-                    $children = @(Get-ChildItem -LiteralPath $here -Force)
-                    foreach ($child in $children) {
-                        if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
-                        if ($child.PSIsContainer) { $pending.Enqueue($child.FullName) }
-                        elseif ($child.Extension -match '^(|\.txt|\.md|\.rst|\.html|\.htm|\.spdx|\.license)$') { $files += $child }
+            # Scan nested source directories as well as root notices. Some
+            # crates bundle independently licensed C code or font assets.
+            # Do not follow junctions or symlinks outside the package.
+            $files = @()
+            $credits = @()
+            $pending = New-Object 'System.Collections.Generic.Queue[string]'
+            $pending.Enqueue($packageDir)
+            while ($pending.Count -gt 0) {
+                $here = $pending.Dequeue()
+                foreach ($child in @(Get-ChildItem -LiteralPath $here -Force -ErrorAction Stop)) {
+                    if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                    if ($child.PSIsContainer) { $pending.Enqueue($child.FullName); continue }
+                    $relative = $child.FullName.Substring($packagePrefix.Length).Replace('\','/')
+                    $noticeName = $child.Name -match '^(LICENSE|LICENCE|COPYING|NOTICE|COPYRIGHT|UNLICENSE|OFL|LEGAL)([._-].*)?$' -or $child.Name -match '([._-](LICENSE|LICENCE|COPYRIGHT|NOTICE)([._-].*)?)$'
+                    $noticeDir = $relative -match '(^|/)(LICENSES?|LICENCES?|COPYING|NOTICES?|COPYRIGHTS?)/' -and $child.Extension -match '^(|\.txt|\.md|\.rst|\.html|\.htm|\.spdx|\.license)$'
+                    if ($noticeName -or $noticeDir) {
+                        $files += $child
+                    } elseif ($child.Name -match '^(AUTHORS|PATENTS|THIRD[-_ ]?PARTY(?:[-_ ]NOTICES?)?|ATTRIBUTION|CREDITS)([._-].*)?$') {
+                        $credits += $child
                     }
                 }
             }
@@ -67,8 +68,9 @@ function Export-DependencyNotices {
             if ($files.Count -eq 0 -and $extra.Count -eq 0) {
                 $inventory.Add('  No recognized upstream license/notice file found; review required before redistribution.')
                 $missing++
-                continue
+                if ($credits.Count -eq 0) { continue }
             }
+            $files = @($files + $credits | Sort-Object FullName -Unique)
             $dest = Join-Path $NoticeDirectory $label
             if (Test-Path -LiteralPath $dest) { $dest = "$dest-$([guid]::NewGuid().ToString('N').Substring(0,8))" }
             $null = New-Item -ItemType Directory -Path $dest

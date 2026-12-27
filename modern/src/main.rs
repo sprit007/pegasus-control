@@ -522,7 +522,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     let active=state.borrow().bank.active;let saved_draft=draft.clone();
     let job=live::Command::Job(Box::new(move||{
      let mut trace=apply_trace::Trace::new();
-     trace.line(&format!("Stage 36.19 | mode={mode:?} group={group:?} selection={selected:?}"));
+     trace.line(&format!("Pegasus Control {} | mode={mode:?} group={group:?} selection={selected:?}",env!("CARGO_PKG_VERSION")));
      let result=(||{
       use pegasus_control::{monitor::Presence,transport::{self,WindowsLink}};
       if transport::presence(selected)?!=Presence::One(mode){return Err("Connection changed. No settings sent.".into());}

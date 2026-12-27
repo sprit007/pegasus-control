@@ -32,12 +32,12 @@ This document is a release checklist, not a determination that the final
 distribution already satisfies every requirement. Public release remains gated
 on completing the source availability review and checking the exact artifacts.
 
-## Private candidate tooling
+## Release tooling
 
 `tools/package-corresponding-source.ps1` creates a source candidate from a
 clean committed Git revision, with the exact enabled normal/build registry
 source archives selected for Windows x64, checked against both lockfiles.
-The private candidate workflow builds its portable ZIP and source candidate
-from the same commit. A human review of completeness and all applicable
+The manually triggered Portable build workflow builds its portable ZIP and matching source archive
+from the same commit. It accepts private candidates or a version tag in a public repository. A human review of completeness and all applicable
 distribution terms is still required. Optional configurations are excluded
 from the source-archive selection and require a separate review if shipped.

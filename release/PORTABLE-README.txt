@@ -57,6 +57,6 @@ THIRD-PARTY contains upstream notices, including exact-version recovered
 notices. Third-party components retain their applicable license terms.
 SOURCE.txt identifies the corresponding-source requirements for this build.
 
-This is a private release candidate; do not distribute it publicly until
-the matching Corresponding Source and release notices are available
-alongside the binary package. The executables are not code-signed.
+The matching source archive and SHA-256 checksums are provided alongside
+the portable download on the release page. See SOURCE.txt for the link.
+The executables are not code-signed.

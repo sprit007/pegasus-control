@@ -98,7 +98,7 @@ const CHILD:u32=0x40000000; const VISIBLE:u32=0x10000000; const TAB:u32=0x10000;
 const WM_COMMAND:u32=0x111; const WM_TIMER:u32=0x113; const WM_CLOSE:u32=0x10; const WM_DESTROY:u32=2;
 const WM_SIZE:u32=5; const WM_TRAY_HIDE:u32=0x8002; const WM_TRAY_EXIT:u32=0x8003; const WM_TRAY_RESTORE:u32=0x8004; const WM_MACRO_NAME_REFRESH:u32=0x8005;
 static TASKBAR_CREATED:std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(0);
-const WINDOW_TITLE:&str="Pegasus Control — 0.26.0";
+const WINDOW_TITLE:&str=concat!("Pegasus Control — ",env!("CARGO_PKG_VERSION"));
 const UNKNOWN_LIVE:&str="DPI —  ·  Lighting —";
 const ID_TRAY:usize=183;
 const ID_MACRO_NAME:usize=194;

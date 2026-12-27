@@ -64,3 +64,9 @@ must be reviewed if that build configuration is distributed.
 
 This resolves the known missing-notice-file entries in the enabled graph;
 it does not itself determine that every distribution obligation is fulfilled.
+
+## Release archive follow-up
+
+The 0.36.19 GitHub artifact at commit f768c48 contained 318 verified enabled crate archives and 206 project files. A recursive inspection identified additional license files inside dependency subdirectories, including the HIDAPI C library, tracing-core and font-related files. The 1.0.0 collector now scans nested directories for notices, preserves their relative paths, and includes file-specific license sidecars and attribution files.
+
+The Slint source package i-slint-common 1.16.1 includes Inter version 4.001 (font revision 66647c0bb). The original upstream SIL Open Font License 1.1 from revision 66647c0bbbe41a850d79d9c76fb13add3378940f is preserved in the checked-in notice supplements. Its SHA-256 is recorded in MANIFEST.tsv. The font's original SPDX sidecar is also included by the recursive collector. This is a conservative source and notice review, not a claim that the font is embedded in the production executable.

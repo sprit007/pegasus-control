@@ -61,7 +61,9 @@ $modernMeta = Get-CargoMetadata $modernManifest
 $modernPkg = @($modernMeta.packages | Where-Object { $_.name -eq 'pegasus-control-modern' -and $_.id -eq $modernMeta.resolve.root })
 if ($modernPkg.Count -ne 1) { throw 'Unable to identify release version.' }
 $version = [string]$modernPkg[0].version
-if ($version -ne '0.36.19') { throw "This packaging script was prepared for tested Stage 0.36.19, not $version." }
+if ($version -ne '1.0.0') { throw "This packaging script is prepared for Pegasus Control 1.0.0, not $version." }
+$corePkg = @($rootMeta.packages | Where-Object { $_.name -eq 'pegasus-control' -and $_.id -eq $rootMeta.resolve.root })
+if ($corePkg.Count -ne 1 -or [string]$corePkg[0].version -ne $version) { throw 'Core and GUI release versions differ.' }
 
 # Check that the verified late tray-DPI hotfix is present before building.
 $nativeSource = Get-Content -LiteralPath (Join-Path $root 'src\bin\pegasus-control-tray.rs') -Raw
@@ -109,7 +111,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
 try {
     $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
-    foreach ($required in @('pegasus-control-modern.exe','pegasus-control-tray.exe','README.txt','LICENSE.txt','COPYRIGHT.txt','SOURCE.txt','SHA256SUMS.txt','THIRD-PARTY/DEPENDENCIES.txt','THIRD-PARTY/Lucide-Feather-LICENSE.txt')) {
+    foreach ($required in @('pegasus-control-modern.exe','pegasus-control-tray.exe','README.txt','LICENSE.txt','COPYRIGHT.txt','SOURCE.txt','SHA256SUMS.txt','THIRD-PARTY/DEPENDENCIES.txt','THIRD-PARTY/Lucide-Feather-LICENSE.txt','THIRD-PARTY/hidapi-2.6.7/etc/hidapi/LICENSE.txt','THIRD-PARTY/hidapi-2.6.7/etc/hidapi/LICENSE-bsd.txt','THIRD-PARTY/hidapi-2.6.7/etc/hidapi/LICENSE-gpl3.txt','THIRD-PARTY/hidapi-2.6.7/etc/hidapi/LICENSE-orig.txt','THIRD-PARTY/tracing-core-0.1.37/src/spin/LICENSE','THIRD-PARTY/i-slint-common-1.16.1/sharedfontique/Inter-VariableFont.ttf.license','THIRD-PARTY/i-slint-common-1.16.1/upstream/Inter-OFL-1.1.txt')) {
         if ($entries -notcontains $required) { throw "Missing required portable ZIP entry: $required" }
     }
     $unexpected = @($entries | Where-Object { $_ -notin @('pegasus-control-modern.exe','pegasus-control-tray.exe','README.txt','LICENSE.txt','COPYRIGHT.txt','SOURCE.txt','SHA256SUMS.txt') -and -not $_.StartsWith('THIRD-PARTY/') })

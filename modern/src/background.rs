@@ -65,7 +65,7 @@ unsafe extern "system" fn wndproc(h:H,m:u32,a:W,b:L)->L{
 /// Only ever operate on the exact Pegasus window belonging to this process.
 pub(crate) fn main_window()->Option<H>{
     unsafe{
-        let h=FindWindowW(std::ptr::null(),w("Pegasus Control - 0.36.19").as_ptr());
+        let h=FindWindowW(std::ptr::null(),w(concat!("Pegasus Control - ", env!("CARGO_PKG_VERSION"))).as_ptr());
         if h.is_null(){return None;}
         let mut pid=0;
         if GetWindowThreadProcessId(h,&mut pid)==0 || pid!=GetCurrentProcessId(){return None;}

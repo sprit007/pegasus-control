@@ -3,7 +3,7 @@ param([string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $target = 'x86_64-pc-windows-msvc'
-$version = '0.36.19'
+$version = '1.0.0'
 if (!$OutputDirectory) { $OutputDirectory = Join-Path $root 'dist' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (!(Test-Path -LiteralPath (Join-Path $root 'LICENSE') -PathType Leaf)) { throw 'Missing project license.' }
@@ -79,7 +79,7 @@ $null = New-Item -ItemType Directory -Path $crateDir
 $rows = @()
 foreach ($key in @($active.Keys | Sort-Object)) {
     if (!$locked.ContainsKey($key)) {
-        if ($key -in @('pegasus-control-0.26.0',"pegasus-control-modern-$version")) { continue }
+        if ($key -in @("pegasus-control-$version","pegasus-control-modern-$version")) { continue }
         throw "Enabled package not accounted for in lockfile: $key"
     }
     if (!$packages.ContainsKey($key)) { throw "Enabled package missing from Cargo metadata: $key" }
@@ -105,14 +105,14 @@ foreach ($key in @($active.Keys | Sort-Object)) {
 if ($rows.Count -lt 1) { throw 'No dependency source archives selected.' }
 $rows | Export-Csv -LiteralPath (Join-Path $stage 'CRATE-SOURCES.tsv') -Delimiter "`t" -NoTypeInformation -Encoding UTF8
 @(
-    "Pegasus Control $version - default Windows x64 build source candidate",
+    "Pegasus Control $version - default Windows x64 build source",
     "Git commit: $commit",
     "Enabled normal/build registry package archives: $($rows.Count)",
     'project/ contains the exact committed project, two lockfiles, license, build scripts and upstream notice supplements.',
     'crate-sources/ contains original Cargo source archives checked against Cargo.lock. The .crate format is gzip-compressed tar.',
     'CRATE-SOURCES.tsv maps package versions, checksums and upstream source URLs.',
     'Build instructions: project/README.md. Cargo may fetch optional/platform dependencies not required by this Windows graph during resolution.',
-    'This source candidate is paired with the default software-renderer build only. Review actual release contents and source completeness before publishing.'
+    'This source archive is paired with the default software-renderer build only. The source and portable ZIPs must be distributed together.'
 ) | Set-Content -LiteralPath (Join-Path $stage 'SOURCE-README.txt') -Encoding UTF8
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip,[IO.Compression.CompressionLevel]::Optimal,$false)
