@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/pegasus-control-master.png" width="112" alt="Pegasus Control logo"></p>
 <h1 align="center">Pegasus Control</h1>
 
-I built Pegasus Control as an independent, lightweight Windows utility for the **Kreo Pegasus** mouse. It is written in Rust using Slint for the interface.
+I built Pegasus Control as an independent, lightweight Windows utility for the **Kreo Pegasus Wireless** mouse. It is written in Rust using Slint for the interface.
 
 Pegasus Control is not affiliated with Kreo.
 
@@ -29,10 +29,10 @@ Enable **Run in background** on Performance to close to the notification area wi
 | Connection | Support |
 | --- | --- |
 | 2.4 GHz wireless | Change settings and view device information |
-| USB wired | Change supported settings; wired battery percentage is not available |
+| USB cable (Wireless model) | Change supported settings; wired battery percentage is not available |
 | Bluetooth | View connection and battery information when available; settings cannot be changed |
 
-Tested on Windows 11 x64 with a Kreo Pegasus. Other Windows versions, mouse models and firmware variations have not been validated. During USB testing, the lights-off-while-moving feature did not work in either Pegasus Control or the official Kreo software.
+Tested on Windows 11 x64 with a Kreo Pegasus Wireless. The separate Kreo Pegasus Wired model is not officially supported or tested. Other Windows versions, mouse models and firmware variations have not been validated. During USB testing, the lights-off-while-moving feature did not work in either Pegasus Control or the official Kreo software.
 
 Settings shown in the app come from saved profiles, not a complete readout of the mouse. **Apply changes** affects the settings group you are editing. If an apply fails, some settings may already have changed on the mouse. Check the error before trying again.
 
