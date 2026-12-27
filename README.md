@@ -58,7 +58,7 @@ The Windows x64 executables in v1.0.0 were scanned on VirusTotal on 27 December 
 
 The files matched the release SHA-256 checksums. The security review also included Rust dependency checks, source review, Windows Process Monitor testing and a privacy review.
 
-For verification, compare the downloaded files with the SHA-256 checksums provided in the release. The executables are currently unsigned. Antivirus results can change over time and do not guarantee security.
+For verification, compare the downloaded files with the SHA-256 checksums provided in the release. The executables are currently unsigned.
 
 See the [security review](docs/SECURITY-AUDIT.md) for findings and limitations, and the [security policy](SECURITY.md) for reporting vulnerabilities.
 
