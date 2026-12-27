@@ -5,6 +5,8 @@ I built Pegasus Control as an independent, lightweight Windows utility for the *
 
 Pegasus Control is not affiliated with Kreo.
 
+![Pegasus Control v1.0.0 — Performance page](docs/screenshots/performance.webp)
+
 ## Features
 
 - Performance: 125, 250, 500 and 1000 Hz polling rates, lift-off distance, scroll speed, motion sync and sleep settings.

@@ -25,11 +25,11 @@
 - [x] Add the original Inter OFL notice and enable recursive notice collection.
 - [x] Update the artifact uploader to Node.js 24-compatible v6.
 - [ ] Confirm rights/provenance and remaining distribution requirements.
-- [ ] Verify Windows CI and portable/source packaging for 1.0.0.
+- [x] Windows CI passed (commit e168e4263616, 5m 7s); portable build passed without annotations warnings.
 - [ ] Verify the final portable build with a short standalone smoke test.
-- [ ] Add a current, privacy-reviewed application screenshot.
-- [ ] Recheck the tracked files and release artifacts for the final public version.
-- [ ] Review output ZIP and licenses; verify release version and documentation.
+- [x] Add a current, privacy-reviewed application screenshot.
+- [x] Recheck the release commit and generated artifacts: 207 project files, 318 crate archives, 582 original notices and 31 supplementary notices verified.
+- [x] Review output ZIPs, version metadata, source directions and notice files.
 - [ ] Approve public publication and first version tag/release.
 - [ ] Publish portable ZIP with SHA256 and equivalent free access to matching Corresponding Source; no installer.
 
