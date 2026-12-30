@@ -1,11 +1,15 @@
 <p align="center"><img src="assets/pegasus-control-master.png" width="112" alt="Pegasus Control logo"></p>
 <h1 align="center">Pegasus Control</h1>
 
-I built Pegasus Control as an independent, lightweight Windows utility for the **Kreo Pegasus Wireless** mouse. It is written in Rust using Slint for the interface.
+Pegasus Control is an independent, open-source Windows utility for the **Kreo Pegasus Wireless** mouse, developed through reverse engineering of its device communication protocol. It provides an alternative to the official Kreo software, with a lightweight interface written in Rust using Slint.
 
 Pegasus Control is not affiliated with Kreo.
 
 ![Pegasus Control v1.0.0 — Performance page](docs/screenshots/performance.webp)
+
+## Reverse engineering
+
+Pegasus Control was developed by analysing USB communication between the official software and the mouse, identifying device commands, and validating their behaviour through extensive hardware testing.
 
 ## Features
 
